@@ -8,6 +8,15 @@ catálogos de saltos e séries, progressão de saltos a treinar e gestão de ace
 > não é pública. Este repositório contém o código-fonte e um ambiente de demonstração
 > separado, alimentado apenas com ginastas, resultados e fotografias fictícios.
 
+## Demo
+
+- Aplicação: [gtr-webapp.vercel.app](https://gtr-webapp.vercel.app)
+- Email: `admin@demo.pt`
+- Palavra-passe: `WebTeste23`
+
+A conta é apenas da demonstração e todos os dados são fictícios. Inclui o catálogo
+de séries TR/DMT e uma ficha de ginasta com séries preenchidas para exploração.
+
 ## Funcionalidades
 
 - **Autenticação e papéis** com Supabase Auth e RLS:
