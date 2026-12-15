@@ -1,8 +1,20 @@
 import { createClient } from '@supabase/supabase-js'
 
-const url = import.meta.env.VITE_SUPABASE_URL
-const anonKey =
-  import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY
+// Aceita apenas a Project URL (https://<ref>.supabase.co). Se alguém colar o
+// endpoint REST/Auth/Storage por engano, removemos o sufixo para evitar erros
+// PGRST125 ("Invalid path specified in request URL").
+const rawUrl = (import.meta.env.VITE_SUPABASE_URL || '').trim()
+const url = rawUrl
+  .replace(/\/+$/, '')
+  .replace(/\/(rest|auth|storage|realtime)\/v1$/i, '')
+  .replace(/\/+$/, '')
+if (rawUrl && rawUrl !== url) {
+  console.warn('VITE_SUPABASE_URL incluía um caminho de API; usa apenas a Project URL:', url)
+}
+
+const anonKey = (
+  import.meta.env.VITE_SUPABASE_ANON_KEY || import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || ''
+).trim()
 
 export const isSupabaseConfigured = Boolean(
   url &&
