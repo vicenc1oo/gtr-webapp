@@ -1,0 +1,697 @@
+[
+  {
+    "code": "10o",
+    "dd": 0.1,
+    "direction": "front"
+  },
+  {
+    "code": "10<",
+    "dd": 0.1,
+    "direction": "front"
+  },
+  {
+    "code": "10/",
+    "dd": 0.1,
+    "direction": "front"
+  },
+  {
+    "code": "11/",
+    "dd": 0.2,
+    "direction": "front"
+  },
+  {
+    "code": "12/",
+    "dd": 0.3,
+    "direction": "front"
+  },
+  {
+    "code": "30/",
+    "dd": 0.3,
+    "direction": "front"
+  },
+  {
+    "code": "31o",
+    "dd": 0.4,
+    "direction": "front"
+  },
+  {
+    "code": "31<",
+    "dd": 0.4,
+    "direction": "front"
+  },
+  {
+    "code": "31/",
+    "dd": 0.4,
+    "direction": "front"
+  },
+  {
+    "code": "40o",
+    "dd": 0.5,
+    "direction": "front"
+  },
+  {
+    "code": "40<",
+    "dd": 0.6,
+    "direction": "front"
+  },
+  {
+    "code": "40/",
+    "dd": 0.6,
+    "direction": "front"
+  },
+  {
+    "code": "41o",
+    "dd": 0.6,
+    "direction": "front"
+  },
+  {
+    "code": "41<",
+    "dd": 0.6,
+    "direction": "front"
+  },
+  {
+    "code": "41/",
+    "dd": 0.6,
+    "direction": "front"
+  },
+  {
+    "code": "43/",
+    "dd": 0.8,
+    "direction": "front"
+  },
+  {
+    "code": "45/",
+    "dd": 1.0,
+    "direction": "front"
+  },
+  {
+    "code": "47/",
+    "dd": 1.2,
+    "direction": "front"
+  },
+  {
+    "code": "49/",
+    "dd": 1.4,
+    "direction": "front"
+  },
+  {
+    "code": "51o",
+    "dd": 0.7,
+    "direction": "front"
+  },
+  {
+    "code": "51<",
+    "dd": 0.7,
+    "direction": "front"
+  },
+  {
+    "code": "51/",
+    "dd": 0.7,
+    "direction": "front"
+  },
+  {
+    "code": "53/",
+    "dd": 0.9,
+    "direction": "front"
+  },
+  {
+    "code": "55/",
+    "dd": 1.1,
+    "direction": "front"
+  },
+  {
+    "code": "70o",
+    "dd": 0.8,
+    "direction": "front"
+  },
+  {
+    "code": "70<",
+    "dd": 0.9,
+    "direction": "front"
+  },
+  {
+    "code": "70/",
+    "dd": 0.9,
+    "direction": "front"
+  },
+  {
+    "code": "801o",
+    "dd": 1.1,
+    "direction": "front"
+  },
+  {
+    "code": "801<",
+    "dd": 1.3,
+    "direction": "front"
+  },
+  {
+    "code": "801/",
+    "dd": 1.3,
+    "direction": "front"
+  },
+  {
+    "code": "803o",
+    "dd": 1.3,
+    "direction": "front"
+  },
+  {
+    "code": "803<",
+    "dd": 1.5,
+    "direction": "front"
+  },
+  {
+    "code": "803/",
+    "dd": 1.5,
+    "direction": "front"
+  },
+  {
+    "code": "821o",
+    "dd": 1.3,
+    "direction": "front"
+  },
+  {
+    "code": "821<",
+    "dd": 1.5,
+    "direction": "front"
+  },
+  {
+    "code": "821/",
+    "dd": 1.5,
+    "direction": "front"
+  },
+  {
+    "code": "823o",
+    "dd": 1.6,
+    "direction": "front"
+  },
+  {
+    "code": "823<",
+    "dd": 1.8,
+    "direction": "front"
+  },
+  {
+    "code": "823/",
+    "dd": 1.8,
+    "direction": "front"
+  },
+  {
+    "code": "805o",
+    "dd": 1.6,
+    "direction": "front"
+  },
+  {
+    "code": "805<",
+    "dd": 1.8,
+    "direction": "front"
+  },
+  {
+    "code": "805/",
+    "dd": 1.8,
+    "direction": "front"
+  },
+  {
+    "code": "825o",
+    "dd": 2.0,
+    "direction": "front"
+  },
+  {
+    "code": "825<",
+    "dd": 2.2,
+    "direction": "front"
+  },
+  {
+    "code": "825/",
+    "dd": 2.2,
+    "direction": "front"
+  },
+  {
+    "code": "807o",
+    "dd": 2.0,
+    "direction": "front"
+  },
+  {
+    "code": "807<",
+    "dd": 2.2,
+    "direction": "front"
+  },
+  {
+    "code": "807/",
+    "dd": 2.2,
+    "direction": "front"
+  },
+  {
+    "code": "1100o",
+    "dd": 1.3,
+    "direction": "front"
+  },
+  {
+    "code": "1100<",
+    "dd": 1.5,
+    "direction": "front"
+  },
+  {
+    "code": "1100/",
+    "dd": 1.5,
+    "direction": "front"
+  },
+  {
+    "code": "12001o",
+    "dd": 1.7,
+    "direction": "front"
+  },
+  {
+    "code": "12001<",
+    "dd": 2.0,
+    "direction": "front"
+  },
+  {
+    "code": "12003o",
+    "dd": 2.1,
+    "direction": "front"
+  },
+  {
+    "code": "12003<",
+    "dd": 2.4,
+    "direction": "front"
+  },
+  {
+    "code": "12201o",
+    "dd": 2.1,
+    "direction": "front"
+  },
+  {
+    "code": "12201<",
+    "dd": 2.4,
+    "direction": "front"
+  },
+  {
+    "code": "12021o",
+    "dd": 2.1,
+    "direction": "front"
+  },
+  {
+    "code": "12021<",
+    "dd": 2.4,
+    "direction": "front"
+  },
+  {
+    "code": "12203o",
+    "dd": 2.7,
+    "direction": "front"
+  },
+  {
+    "code": "12203<",
+    "dd": 3.0,
+    "direction": "front"
+  },
+  {
+    "code": "12023o",
+    "dd": 2.7,
+    "direction": "front"
+  },
+  {
+    "code": "12023<",
+    "dd": 3.0,
+    "direction": "front"
+  },
+  {
+    "code": "12221o",
+    "dd": 2.7,
+    "direction": "front"
+  },
+  {
+    "code": "12221<",
+    "dd": 3.0,
+    "direction": "front"
+  },
+  {
+    "code": "160001o",
+    "dd": 2.5,
+    "direction": "front"
+  },
+  {
+    "code": "160001<",
+    "dd": 2.9,
+    "direction": "front"
+  },
+  {
+    "code": "160003o",
+    "dd": 3.1,
+    "direction": "front"
+  },
+  {
+    "code": "160003<",
+    "dd": 3.5,
+    "direction": "front"
+  },
+  {
+    "code": "10o",
+    "dd": 0.1,
+    "direction": "back"
+  },
+  {
+    "code": "10<",
+    "dd": 0.1,
+    "direction": "back"
+  },
+  {
+    "code": "10/",
+    "dd": 0.1,
+    "direction": "back"
+  },
+  {
+    "code": "11/",
+    "dd": 0.2,
+    "direction": "back"
+  },
+  {
+    "code": "12/",
+    "dd": 0.3,
+    "direction": "back"
+  },
+  {
+    "code": "30o",
+    "dd": 0.3,
+    "direction": "back"
+  },
+  {
+    "code": "30<",
+    "dd": 0.3,
+    "direction": "back"
+  },
+  {
+    "code": "30/",
+    "dd": 0.3,
+    "direction": "back"
+  },
+  {
+    "code": "31/",
+    "dd": 0.4,
+    "direction": "back"
+  },
+  {
+    "code": "32/",
+    "dd": 0.5,
+    "direction": "back"
+  },
+  {
+    "code": "40o",
+    "dd": 0.5,
+    "direction": "back"
+  },
+  {
+    "code": "40<",
+    "dd": 0.6,
+    "direction": "back"
+  },
+  {
+    "code": "40/",
+    "dd": 0.6,
+    "direction": "back"
+  },
+  {
+    "code": "41o",
+    "dd": 0.6,
+    "direction": "back"
+  },
+  {
+    "code": "41<",
+    "dd": 0.6,
+    "direction": "back"
+  },
+  {
+    "code": "41/",
+    "dd": 0.6,
+    "direction": "back"
+  },
+  {
+    "code": "42/",
+    "dd": 0.7,
+    "direction": "back"
+  },
+  {
+    "code": "44/",
+    "dd": 0.9,
+    "direction": "back"
+  },
+  {
+    "code": "46/",
+    "dd": 1.1,
+    "direction": "back"
+  },
+  {
+    "code": "48/",
+    "dd": 1.3,
+    "direction": "back"
+  },
+  {
+    "code": "50o",
+    "dd": 0.6,
+    "direction": "back"
+  },
+  {
+    "code": "50<",
+    "dd": 0.7,
+    "direction": "back"
+  },
+  {
+    "code": "50/",
+    "dd": 0.7,
+    "direction": "back"
+  },
+  {
+    "code": "52/",
+    "dd": 0.8,
+    "direction": "back"
+  },
+  {
+    "code": "54/",
+    "dd": 1.0,
+    "direction": "back"
+  },
+  {
+    "code": "800o",
+    "dd": 1.1,
+    "direction": "back"
+  },
+  {
+    "code": "800<",
+    "dd": 1.3,
+    "direction": "back"
+  },
+  {
+    "code": "800/",
+    "dd": 1.3,
+    "direction": "back"
+  },
+  {
+    "code": "811o",
+    "dd": 1.3,
+    "direction": "back"
+  },
+  {
+    "code": "811<",
+    "dd": 1.5,
+    "direction": "back"
+  },
+  {
+    "code": "811/",
+    "dd": 1.5,
+    "direction": "back"
+  },
+  {
+    "code": "802o",
+    "dd": 1.3,
+    "direction": "back"
+  },
+  {
+    "code": "802<",
+    "dd": 1.5,
+    "direction": "back"
+  },
+  {
+    "code": "802/",
+    "dd": 1.5,
+    "direction": "back"
+  },
+  {
+    "code": "831o",
+    "dd": 1.5,
+    "direction": "back"
+  },
+  {
+    "code": "831<",
+    "dd": 1.7,
+    "direction": "back"
+  },
+  {
+    "code": "822o",
+    "dd": 1.5,
+    "direction": "back"
+  },
+  {
+    "code": "822/",
+    "dd": 1.7,
+    "direction": "back"
+  },
+  {
+    "code": "813o",
+    "dd": 1.5,
+    "direction": "back"
+  },
+  {
+    "code": "813<",
+    "dd": 1.7,
+    "direction": "back"
+  },
+  {
+    "code": "833o",
+    "dd": 1.9,
+    "direction": "back"
+  },
+  {
+    "code": "833<",
+    "dd": 2.1,
+    "direction": "back"
+  },
+  {
+    "code": "833/",
+    "dd": 2.1,
+    "direction": "back"
+  },
+  {
+    "code": "815o",
+    "dd": 1.9,
+    "direction": "back"
+  },
+  {
+    "code": "815<",
+    "dd": 2.1,
+    "direction": "back"
+  },
+  {
+    "code": "835o",
+    "dd": 2.3,
+    "direction": "back"
+  },
+  {
+    "code": "835<",
+    "dd": 2.5,
+    "direction": "back"
+  },
+  {
+    "code": "844/",
+    "dd": 2.5,
+    "direction": "back"
+  },
+  {
+    "code": "817o",
+    "dd": 2.3,
+    "direction": "back"
+  },
+  {
+    "code": "817<",
+    "dd": 2.5,
+    "direction": "back"
+  },
+  {
+    "code": "1110o",
+    "dd": 1.5,
+    "direction": "back"
+  },
+  {
+    "code": "1110<",
+    "dd": 1.7,
+    "direction": "back"
+  },
+  {
+    "code": "1110/",
+    "dd": 1.7,
+    "direction": "back"
+  },
+  {
+    "code": "12000o",
+    "dd": 1.8,
+    "direction": "back"
+  },
+  {
+    "code": "12000<",
+    "dd": 2.1,
+    "direction": "back"
+  },
+  {
+    "code": "12000/",
+    "dd": 2.1,
+    "direction": "back"
+  },
+  {
+    "code": "12101o",
+    "dd": 2.0,
+    "direction": "back"
+  },
+  {
+    "code": "12101<",
+    "dd": 2.3,
+    "direction": "back"
+  },
+  {
+    "code": "12103o",
+    "dd": 2.6,
+    "direction": "back"
+  },
+  {
+    "code": "12103<",
+    "dd": 2.9,
+    "direction": "back"
+  },
+  {
+    "code": "12121o",
+    "dd": 2.6,
+    "direction": "back"
+  },
+  {
+    "code": "12121<",
+    "dd": 2.9,
+    "direction": "back"
+  },
+  {
+    "code": "12222o",
+    "dd": 3.2,
+    "direction": "back"
+  },
+  {
+    "code": "12222/",
+    "dd": 3.5,
+    "direction": "back"
+  },
+  {
+    "code": "12303o",
+    "dd": 3.2,
+    "direction": "back"
+  },
+  {
+    "code": "12303<",
+    "dd": 3.5,
+    "direction": "back"
+  },
+  {
+    "code": "161001o",
+    "dd": 3.1,
+    "direction": "back"
+  },
+  {
+    "code": "161001<",
+    "dd": 3.5,
+    "direction": "back"
+  },
+  {
+    "code": "161003o",
+    "dd": 3.7,
+    "direction": "back"
+  },
+  {
+    "code": "161003<",
+    "dd": 4.1,
+    "direction": "back"
+  }
+]
