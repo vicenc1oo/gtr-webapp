@@ -1,0 +1,92 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --color-scp-green: #0b6b3a;
+  --color-scp-green-dark: #074d29;
+  --color-scp-green-soft: #e6f4ec;
+  --color-scp-slate: #263238;
+  --color-scp-muted: #50616c;
+}
+
+:root {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+}
+
+body {
+  @apply bg-[#f4f7f5] text-[#1d2433] antialiased;
+  font-family: var(--font-sans);
+  -webkit-tap-highlight-color: transparent;
+}
+
+html.dark body {
+  @apply bg-[#0f1612] text-[#eef4f0];
+}
+
+::selection {
+  @apply bg-[#0b6b3a]/20;
+}
+
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply rounded-full bg-[#0b6b3a]/30;
+}
+
+.card {
+  @apply rounded-2xl border border-[#dce5e0] bg-white shadow-sm dark:border-[#2f4037] dark:bg-[#18221c];
+}
+
+@utility btn-primary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl bg-[#0b6b3a] px-4 py-2.5 text-sm font-bold text-white transition hover:bg-[#074d29] disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@utility btn-secondary {
+  @apply inline-flex items-center justify-center gap-2 rounded-xl border border-[#dce5e0] bg-white px-4 py-2.5 text-sm font-bold text-[#1d2433] transition hover:bg-[#f4f7f5] dark:border-[#2f4037] dark:bg-[#18221c] dark:text-white dark:hover:bg-[#223028];
+}
+
+.hero-print {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+
+/* Vista completa dos saltos, visível apenas no PDF/impressão. */
+.print-only {
+  display: none;
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+
+  .print-only {
+    display: block !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+    font-size: 9pt !important;
+  }
+
+  .print-card {
+    break-inside: avoid;
+    page-break-inside: avoid;
+    box-shadow: none !important;
+  }
+
+  a {
+    color: inherit !important;
+    text-decoration: none !important;
+  }
+}

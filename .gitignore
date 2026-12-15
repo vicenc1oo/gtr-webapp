@@ -1,0 +1,19 @@
+node_modules
+dist
+.env
+.env.local
+.env.*.local
+.idea
+.DS_Store
+*.log
+others
+
+# Backups com dados pessoais (fotos de ginastas) — nunca commitar
+*.dump
+*.dump.gz
+*-photos.tar.gz
+
+# Artefactos locais de ferramentas (graphify, opencode)
+graphify-out/
+.opencode/
+
