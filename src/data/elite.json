@@ -1,0 +1,22 @@
+{
+  "TR": {
+    "Elite Junior": {
+      "M": ["nuno-almeida"],
+      "F": ["ines-carvalho", "rita-fonseca"]
+    },
+    "Elite Senior": {
+      "M": ["duarte-nunes", "miguel-rocha", "sergio-vaz"],
+      "F": ["clara-sousa"]
+    }
+  },
+  "DMT": {
+    "Elite Junior": {
+      "M": ["nuno-almeida"],
+      "F": ["ines-carvalho", "rita-fonseca"]
+    },
+    "Elite Senior": {
+      "M": ["tiago-matos"],
+      "F": []
+    }
+  }
+}
