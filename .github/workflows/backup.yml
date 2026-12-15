@@ -1,0 +1,99 @@
+name: Backup Supabase (esqueleto opcional)
+
+# Esqueleto de backup da base de dados e fotografias.
+# - Só corre manualmente (workflow_dispatch) para evitar falhas em repos sem secrets.
+# - Para ativar o backup diário, descomentar o bloco `schedule`.
+# - Se os secrets não estiverem definidos, os passos terminam sem erro.
+
+on:
+  workflow_dispatch:
+  # schedule:
+  #   - cron: '0 3 * * *' # diário às 03:00 UTC
+
+jobs:
+  database:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Instalar cliente PostgreSQL
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client
+
+      - name: pg_dump para Cloudflare R2
+        env:
+          DATABASE_URL: ${{ secrets.SUPABASE_DB_URL }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_REGION: auto
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$R2_BUCKET" ]; then
+            echo "Secrets de backup não configurados; a saltar."
+            exit 0
+          fi
+          pg_dump "$DATABASE_URL" \
+            --format=custom \
+            --no-owner \
+            --no-privileges \
+            --file=supabase.dump
+          gzip supabase.dump
+          aws s3 cp supabase.dump.gz \
+            "s3://$R2_BUCKET/$(date +%Y-%m-%d).dump.gz" \
+            --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cópia das fotografias do Storage para R2
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SECRET_KEY: ${{ secrets.SUPABASE_SECRET_KEY }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_REGION: auto
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SECRET_KEY" ] || [ -z "$R2_BUCKET" ]; then
+            echo "Secrets de backup não configurados; a saltar."
+            exit 0
+          fi
+          node - <<'NODE'
+          const fs = require('node:fs')
+          const path = require('node:path')
+          const base = process.env.SUPABASE_URL.replace(/\/$/, '')
+          const key = process.env.SUPABASE_SECRET_KEY
+          const headers = { apikey: key }
+          const outDir = 'photos'
+          fs.mkdirSync(outDir, { recursive: true })
+
+          async function walk(prefix = '') {
+            const response = await fetch(`${base}/storage/v1/object/list/athlete-photos`, {
+              method: 'POST',
+              headers: { ...headers, 'Content-Type': 'application/json' },
+              body: JSON.stringify({ prefix, limit: 1000, offset: 0 }),
+            })
+            if (!response.ok) throw new Error(`Listagem falhou: ${response.status}`)
+            const items = await response.json()
+            for (const item of items) {
+              const full = prefix ? `${prefix}/${item.name}` : item.name
+              if (item.id === null) {
+                await walk(full)
+                continue
+              }
+              const file = await fetch(`${base}/storage/v1/object/athlete-photos/${full}`, { headers })
+              if (!file.ok) continue
+              const dest = path.join(outDir, full)
+              fs.mkdirSync(path.dirname(dest), { recursive: true })
+              fs.writeFileSync(dest, Buffer.from(await file.arrayBuffer()))
+            }
+          }
+
+          walk().catch((error) => {
+            console.error(error)
+            process.exit(1)
+          })
+          NODE
+          tar -czf photos.tar.gz photos
+          aws s3 cp photos.tar.gz \
+            "s3://$R2_BUCKET/$(date +%Y-%m-%d)-photos.tar.gz" \
+            --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
