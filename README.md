@@ -1,12 +1,13 @@
 # GTR WebApp
 
-Aplicação web de gestão de uma equipa de Trampolins (TR e DMT — Duplo-Mini-Trampolim):
-mapa geral de ginastas, fichas individuais, cálculo de dificuldade (DD) de séries,
-catálogos de saltos e séries, progressão de saltos a treinar e gestão de acessos.
+Aplicação web de gestão da equipa de Trampolins (TR e DMT — Duplo-Mini-Trampolim) do
+**Sporting Clube de Portugal**: mapa geral de ginastas, fichas individuais, cálculo de
+dificuldade (DD) de séries, catálogos de saltos e séries, progressão de saltos a treinar
+e gestão de acessos.
 
-> **Demonstração com dados fictícios.** A aplicação de produção de um clube real
-> não é pública. Este repositório contém o código-fonte e um ambiente de demonstração
-> separado, alimentado apenas com ginastas, resultados e fotografias fictícios.
+> **Demonstração com dados fictícios.** A aplicação de produção do Sporting Clube de
+> Portugal não é pública. Este repositório contém o código-fonte e um ambiente de
+> demonstração separado, alimentado apenas com ginastas, resultados e fotografias fictícios.
 
 ## Demo
 
