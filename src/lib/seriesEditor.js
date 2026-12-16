@@ -99,8 +99,18 @@ export function nextExtraSlot(slots = []) {
   return { key: `trExtra${index}`, title: `Série extra ${index}`, isExtra: true }
 }
 
+// Séries extra vivem em profile.trExtraSeries (array), não em profile[slot.key].
+export function profileSeriesForSlot(slot, profile) {
+  if (!slot || !profile) return undefined
+  if (slot.isExtra || isExtraSeriesSlot(slot.key)) {
+    const extras = Array.isArray(profile.trExtraSeries) ? profile.trExtraSeries : []
+    return extras.find((item) => item?.key === slot.key)
+  }
+  return profile[slot.key]
+}
+
 export function initialEntry(slot, profile, jumpCatalog = [], category = '') {
-  const series = profile[slot.key]
+  const series = profileSeriesForSlot(slot, profile)
   // Séries limpas (ou vazias) entram directamente no editor, já editáveis.
   if (series?.isCleared || isEmptyCustom(series)) {
     return {

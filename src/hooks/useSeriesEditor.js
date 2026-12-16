@@ -7,6 +7,7 @@ import {
   customFromSeries,
   initialEntry,
   nextExtraSlot,
+  profileSeriesForSlot,
 } from '../lib/seriesEditor'
 import { trSeriesDifficultyBonus } from '../lib/trDifficulty'
 import { normalizeTrScore, resolveTrFinalScore } from '../lib/trScores'
@@ -46,13 +47,13 @@ export function useSeriesEditor({
         ? sumSeriesDifficulty(entry.custom?.elements, { sex: profile?.sex })
         : sumDmtSeriesDifficulty(entry.custom?.elements) || entry.custom?.dd || ''
     }
-    return profile[slot.key]?.dd || ''
+    return profileSeriesForSlot(slot, profile)?.dd || ''
   }
 
   const seriesBonus = (slot, entry) => {
     if (apparatus !== 'TR') return 0
     const elements =
-      entry.mode === 'custom' ? entry.custom?.elements : profile?.[slot.key]?.elements
+      entry.mode === 'custom' ? entry.custom?.elements : profileSeriesForSlot(slot, profile)?.elements
     return trSeriesDifficultyBonus(elements, profile?.sex)
   }
 
@@ -61,7 +62,7 @@ export function useSeriesEditor({
     const execTarget =
       entry.mode === 'custom'
         ? entry.custom?.execTarget ?? ''
-        : profile?.[slot.key]?.execTarget ?? ''
+        : profileSeriesForSlot(slot, profile)?.execTarget ?? ''
     return resolveTrFinalScore({
       score: entry.score,
       dd: seriesDifficulty(slot, entry),
@@ -100,7 +101,7 @@ export function useSeriesEditor({
           mode: 'custom',
           presetCode: '',
           cleared: false,
-          custom: entry.custom || customFromSeries(apparatus, profile[slot.key], jumpCatalog, athleteCategory),
+          custom: entry.custom || customFromSeries(apparatus, profileSeriesForSlot(slot, profile), jumpCatalog, athleteCategory),
           score,
         }
       }

@@ -175,6 +175,29 @@ describe('helpers do editor de séries', () => {
     ])
   })
 
+  it('abre séries extra com o conteúdo do perfil no editor', () => {
+    const profile = {
+      trExtraSeries: [
+        {
+          key: 'trExtra1',
+          label: 'Ideia F2',
+          execTarget: '8.5',
+          elements: [{ name: 'Barani', code: '4-o', dd: '0.5' }],
+        },
+      ],
+    }
+    const entry = initialEntry(
+      { key: 'trExtra1', isExtra: true, apparatus: 'TR' },
+      profile,
+      [],
+      'Juvenis',
+    )
+    expect(entry.mode).toBe('custom')
+    expect(entry.custom.label).toBe('Ideia F2')
+    expect(entry.custom.execTarget).toBe('8.5')
+    expect(entry.custom.elements[0].code).toBe('4-o')
+  })
+
   it('numera séries extra sem repetir chaves', () => {
     expect(nextExtraSlot([]).key).toBe('trExtra1')
     expect(nextExtraSlot([{ key: 'trExtra1' }, { key: 'trExtra4' }])).toEqual({
