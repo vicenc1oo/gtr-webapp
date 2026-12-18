@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import { AuthProvider, useAuth } from './context/AuthContext'
-import { DataProvider } from './context/DataContext'
+import { DataProvider, useData } from './context/DataContext'
+import { resolveAthlete } from './lib/athlete'
 import { Spinner } from './components/ui'
 import Layout from './components/Layout'
 import LoginPage from './pages/LoginPage'
@@ -9,20 +10,35 @@ import IndexPage from './pages/IndexPage'
 import AthletePage from './pages/AthletePage'
 import AccountPage from './pages/AccountPage'
 import JumpCatalogPage from './pages/JumpCatalogPage'
+import PersonalBestsPage from './pages/PersonalBestsPage'
 
 // O ginasta entra sempre no seu próprio perfil; os restantes papéis no Mapa Geral.
 function HomeRoute() {
   const { role, athleteId } = useAuth()
-  if (role === 'ginasta') return <Navigate to={`/ginasta/${athleteId}`} replace />
+  const { athletes } = useData()
+  if (role === 'ginasta') {
+    const athlete = resolveAthlete(athletes, athleteId)
+    return <Navigate to={`/ginasta/${athlete?.slug || athleteId}`} replace />
+  }
   return <IndexPage />
 }
 
-// Impede que um ginasta abra a ficha de outro ginasta por URL.
+// Impede que um ginasta abra a ficha de outro ginasta por URL. Aceita tanto
+// o slug legível como o UUID antigo.
 function AthleteRoute() {
   const { role, athleteId } = useAuth()
-  const { athleteId: routeAthleteId } = useParams()
-  if (role === 'ginasta' && routeAthleteId !== athleteId) {
-    return <Navigate to={`/ginasta/${athleteId}`} replace />
+  const { athleteKey } = useParams()
+  const { athletes, loading } = useData()
+  if (role === 'ginasta' && !loading) {
+    const target = resolveAthlete(athletes, athleteKey)
+    if (target?.id !== athleteId) {
+      // Se a chave já é o UUID do próprio ginasta (ex.: dados ainda sem
+      // slug ou erro de carregamento), deixa a ficha tratar o estado.
+      if (athleteKey !== athleteId) {
+        const own = resolveAthlete(athletes, athleteId)
+        return <Navigate to={`/ginasta/${own?.slug || athleteId}`} replace />
+      }
+    }
   }
   return <AthletePage />
 }
@@ -85,7 +101,8 @@ function ProtectedApp() {
       <Routes>
         <Route element={<Layout />}>
           <Route path="/" element={<HomeRoute />} />
-          <Route path="/ginasta/:athleteId" element={<AthleteRoute />} />
+          <Route path="/ginasta/:athleteKey" element={<AthleteRoute />} />
+          <Route path="/pbs" element={<PersonalBestsPage />} />
           <Route path="/catalogo" element={<JumpCatalogPage />} />
           <Route path="/conta" element={<AccountPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

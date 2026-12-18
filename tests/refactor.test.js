@@ -207,6 +207,44 @@ describe('helpers do editor de séries', () => {
     })
     expect(isExtraSeriesSlot('trExtra5')).toBe(true)
     expect(isExtraSeriesSlot('trF1')).toBe(false)
+    expect(nextExtraSlot([], 'DMT')).toEqual({
+      key: 'dmtExtra1',
+      title: 'Série extra 1',
+      isExtra: true,
+    })
+    expect(nextExtraSlot([{ key: 'dmtExtra2' }], 'DMT').key).toBe('dmtExtra3')
+    expect(isExtraSeriesSlot('dmtExtra2')).toBe(true)
+  })
+
+  it('abre e guarda séries extra de DMT como as de TR', () => {
+    const profile = {
+      dmtExtraSeries: [
+        {
+          key: 'dmtExtra1',
+          label: 'Extra DMT',
+          meta: 'Nota',
+          exec: '8.5',
+          elements: [{ key: 'mount', name: 'Vela', code: '', dd: '1.3' }],
+        },
+      ],
+    }
+    const slot = { key: 'dmtExtra1', isExtra: true, apparatus: 'DMT' }
+    const entry = initialEntry(slot, profile, [], 'Juvenis')
+    expect(entry.mode).toBe('custom')
+    expect(entry.custom.label).toBe('Extra DMT')
+    expect(entry.custom.elements[0].name).toBe('Vela')
+
+    const payload = buildExtraSeriesPayload(
+      [{ key: 'dmtF1', pass: 'F1' }, slot],
+      { [slot.key]: entry },
+      profile,
+      [],
+      'DMT',
+    )
+    expect(payload).toHaveLength(1)
+    expect(payload[0].key).toBe('dmtExtra1')
+    expect(payload[0].presetId).toBe('')
+    expect(payload[0].customData.label).toBe('Extra DMT')
   })
 
   it('guarda séries extra no payload do perfil', () => {

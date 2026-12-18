@@ -9,6 +9,8 @@ export const SKILLS_MIGRATION_HINT =
   'A tabela de saltos a treinar ainda não existe. Aplica o schema do Supabase (supabase/migrations/001_schema.sql).'
 export const SKILL_CATEGORY_MIGRATION_HINT =
   'A classificação dos saltos ainda não está disponível. Aplica o schema do Supabase (supabase/migrations/001_schema.sql).'
+export const PERSONAL_BESTS_MIGRATION_HINT =
+  'A tabela de personal bests ainda não existe. Aplica o schema do Supabase (supabase/migrations/001_schema.sql).'
 
 export const unwrap = ({ data, error }) => {
   if (error) throw error
@@ -27,7 +29,7 @@ export function isMissingTableError(error) {
   const message = String(error?.message || '')
   if (code === '42P01' || code === 'PGRST205') return true
   return (
-    /jump_catalog|skill_groups|skills|athlete_skills/i.test(message) &&
+    /jump_catalog|skill_groups|skills|athlete_skills|personal_best/i.test(message) &&
     /schema cache|relation .*does not exist|table .*not find/i.test(message)
   )
 }

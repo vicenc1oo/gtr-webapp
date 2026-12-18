@@ -21,17 +21,22 @@ de séries TR/DMT e uma ficha de ginasta com séries preenchidas para exploraç�
 ## Funcionalidades
 
 - **Autenticação e papéis** com Supabase Auth e RLS:
-  - `admin` — gere utilizadores, épocas, catálogos e ginastas;
-  - `treinador` — edita ginastas, séries e saltos a treinar;
-  - `ginasta` — vê apenas o próprio perfil, séries e progressão.
+  - `admin` — gere utilizadores, épocas, catálogos, colunas de PBs e ginastas;
+  - `treinador` — edita ginastas, séries, saltos a treinar e personal bests;
+  - `ginasta` — vê apenas o próprio perfil, séries, progressão e PBs.
 - **Mapa geral** por época, escalão, sexo e divisão, com vista de tabela/cartões,
-  pares de sincronizado e exportação.
+  pares de sincronizado e URLs legíveis por ginasta (`/ginasta/<slug>`).
 - **Ficha individual** do ginasta: séries TR e DMT, elementos, DD, dados de voo
-  (TOF/HD), notas, observações, fotografia e exportação para Word/PDF.
+  (TOF/HD), notas, observações e fotografia.
+- **Personal bests** no Catálogo Técnico: tabela editável por treinadores,
+  colunas extra configuráveis pelos admins, histórico de evolução e edição do
+  próprio PB pelo ginasta.
 - **Cálculo de dificuldade** para TR e DMT, com catálogo editável de saltos antigos
   sem código FIG reconhecido.
-- **Catálogo de séries TR/DMT** e **saltos a treinar** (progressão por ginasta).
-- **Transição de épocas**, arquivo de ginastas e auditoria de alterações de papéis.
+- **Catálogo Técnico** com DD de saltos, séries TR/DMT, saltos a treinar e Personal
+  Bests.
+- **Transição de épocas**, arquivo de ginastas, transporte de PBs/slugs/histórico e
+  auditoria de alterações de papéis.
 - **CI** com lint, testes unitários e build.
 
 ## Stack

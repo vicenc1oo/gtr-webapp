@@ -64,22 +64,20 @@ export default function SeriesEditor({
           />
         </Field>
       )}
-      {apparatus === 'TR' && (
-        <div className="flex justify-end">
-          <button
-            type="button"
-            onClick={() => {
-              const slot = addSeries()
-              if (slot) scrollToId(`serie-${slot.key}`)
-            }}
-            disabled={busy}
-            className="btn-secondary"
-            title="Adicionar uma série extra a este ginasta"
-          >
-            <Plus size={14} /> Adicionar série
-          </button>
-        </div>
-      )}
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => {
+            const slot = addSeries()
+            if (slot) scrollToId(`serie-${slot.key}`)
+          }}
+          disabled={busy}
+          className="btn-secondary"
+          title="Adicionar uma série extra a este ginasta"
+        >
+          <Plus size={14} /> Adicionar série
+        </button>
+      </div>
       {activeSlots
         .filter((slot) => !(slot.key === 'trPlan2' && (entries[slot.key]?.cleared || entries[slot.key]?.hidden)))
         .map((slot) => {

@@ -49,7 +49,6 @@ export default function AthleteHeader({
               </button>
             )}
           </div>
-          <p className="mb-2 text-xs text-[#667085] dark:text-[#9cb0a4]">Dados base sincronizados automaticamente com o Mapa Geral da Equipa.</p>
           {teamsLabel && (
             <p className="mb-4 text-xs font-bold text-[#0b6b3a] dark:text-[#4ade80]">Equipas: {teamsLabel}</p>
           )}

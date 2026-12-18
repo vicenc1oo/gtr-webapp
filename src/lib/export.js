@@ -96,9 +96,9 @@ export function buildAthleteDocHtml(athlete, profile, trDiv, dmtDiv, photoDataUr
        <p>${escapeHtml(series?.isCleared ? 'Sem série' : series?.label || '—')} · DD: ${escapeHtml(formatDmtDifficulty(series?.dd) || '—')} · Exec.: ${escapeHtml(series?.exec || '—')} · Total: ${escapeHtml(series?.total || '—')}</p>
        ${dmtTable(series)}`
 
-    const extras = (profile.dmtExtraPasses || [])
-      .map((pass, index) =>
-        `<tr><td>${index + 1}</td><td>${escapeHtml(pass.label)}</td><td>${escapeHtml([pass.mount, pass.spotter, pass.dismount].filter(Boolean).join(' · '))}</td><td>${escapeHtml(formatDmtDifficulty(pass.dd))}</td></tr>`,
+    const extraSeries = (profile.dmtExtraSeries || [])
+      .map((series, index) =>
+        passBlock(series?.label || `Série extra ${index + 1}`, series),
       )
       .join('')
 
@@ -106,7 +106,7 @@ export function buildAthleteDocHtml(athlete, profile, trDiv, dmtDiv, photoDataUr
       <p>${escapeHtml(profile.dmtMeta)}</p>
       ${passBlock('Passagem 1 (F1)', profile.dmtF1)}
       ${passBlock('Passagem 2 (F2)', profile.dmtF2)}
-      ${extras ? `<h3>Séries extra</h3><table><tr><td style="font-weight:bold">#</td><th>Série</th><th>Saltos</th><th>DD</th></tr>${extras}</table>` : ''}`)
+      ${extraSeries ? `<h3>Séries extra</h3>${extraSeries}` : ''}`)
   }
   if (Array.isArray(trainingSkills) && trainingSkills.length) {
     const skillState = (skill) => {

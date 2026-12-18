@@ -3,11 +3,19 @@
 // tratadas como vazias para a app continuar utilizável antes das migrations.
 
 import { enrichAthlete, getReferenceYear } from '../athlete'
+import {
+  DEFAULT_PB_COLUMNS,
+  normalizePbColumn,
+  normalizePersonalBestHistoryRow,
+  normalizePersonalBestRow,
+  sortPbColumns,
+} from '../personalBests'
 import { currentSeason } from '../seasons'
 import { normalizeSkillKey } from '../trainingSkills'
 import {
   CATALOG_MIGRATION_HINT,
   isMissingTableError,
+  PERSONAL_BESTS_MIGRATION_HINT,
   requireSupabase,
   SKILLS_MIGRATION_HINT,
   unwrap,
@@ -29,6 +37,9 @@ export async function fetchBootstrapData(seasonId) {
     catalogRes,
     skillGroupRes,
     skillRes,
+    personalBestsRes,
+    pbColumnsRes,
+    pbHistoryRes,
   ] = await Promise.all([
     supabase.from('seasons').select('*').order('start_date', { ascending: false }),
     supabase.from('athletes').select('*'),
@@ -39,6 +50,9 @@ export async function fetchBootstrapData(seasonId) {
     supabase.from('jump_catalog').select('*').order('code'),
     supabase.from('skill_groups').select('*').order('sort_order', { ascending: true }),
     supabase.from('skills').select('*').order('sort_order', { ascending: true }),
+    supabase.from('personal_bests').select('*'),
+    supabase.from('personal_best_columns').select('*').order('sort_order', { ascending: true }),
+    supabase.from('personal_best_history').select('*').order('changed_at', { ascending: false }),
   ])
 
   const seasons = unwrap(seasonRes)
@@ -86,6 +100,40 @@ export async function fetchBootstrapData(seasonId) {
     ? SKILLS_MIGRATION_HINT
     : (skillGroupRes.error || skillRes.error)?.message || ''
 
+  // Os PBs são por época: os editores recebem todas as linhas visíveis pelo
+  // RLS, por isso filtramos apenas os ginastas da época selecionada.
+  const personalBestsMissing = isMissingTableError(personalBestsRes.error)
+  const seasonAthleteIds = new Set(rawAthletes.map((athlete) => athlete.id))
+  const personalBests = personalBestsMissing
+    ? []
+    : (personalBestsRes.error
+        ? unwrap(personalBestsRes)
+        : personalBestsRes.data || []
+      )
+        .filter((row) => seasonAthleteIds.has(row.athlete_id))
+        .map(normalizePersonalBestRow)
+  const personalBestsError = personalBestsMissing
+    ? PERSONAL_BESTS_MIGRATION_HINT
+    : personalBestsRes.error?.message || ''
+
+  // Colunas configuráveis: se a tabela ainda não existir (ou estiver vazia),
+  // usa a configuração inicial de TOF.
+  const pbColumnsMissing = isMissingTableError(pbColumnsRes.error)
+  const loadedPbColumns = pbColumnsMissing
+    ? []
+    : (pbColumnsRes.error ? unwrap(pbColumnsRes) : pbColumnsRes.data || [])
+        .map(normalizePbColumn)
+  const personalBestColumns = loadedPbColumns.length
+    ? sortPbColumns(loadedPbColumns)
+    : sortPbColumns(DEFAULT_PB_COLUMNS.map(normalizePbColumn))
+
+  const pbHistoryMissing = isMissingTableError(pbHistoryRes.error)
+  const personalBestHistory = pbHistoryMissing || pbHistoryRes.error
+    ? []
+    : (pbHistoryRes.data || [])
+        .filter((row) => seasonAthleteIds.has(row.athlete_id))
+        .map(normalizePersonalBestHistoryRow)
+
   const referenceYear = getReferenceYear(season)
   const enrich = (athlete) => enrichAthlete(athlete, referenceYear)
 
@@ -103,7 +151,11 @@ export async function fetchBootstrapData(seasonId) {
     jumpCatalog,
     skillGroups,
     skills,
+    personalBests,
+    personalBestHistory,
+    personalBestColumns,
     catalogError,
     skillCatalogError,
+    personalBestsError,
   }
 }

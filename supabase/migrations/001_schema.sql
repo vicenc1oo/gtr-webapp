@@ -50,6 +50,7 @@ create table if not exists public.athletes (
   id uuid primary key default gen_random_uuid(),
   season_id uuid not null references public.seasons(id) on delete cascade,
   legacy_key text,
+  slug text not null,
   name text not null,
   sex char(1) not null check (sex in ('M','F')),
   birth_date date,
@@ -72,6 +73,8 @@ create table if not exists public.athletes (
 
 create index if not exists athletes_season_idx on public.athletes(season_id);
 create index if not exists athletes_archived_at_idx on public.athletes(archived_at);
+create unique index if not exists athletes_season_slug_idx
+  on public.athletes (season_id, slug);
 
 comment on column public.athletes.tr_team_number is
   'Número da equipa de Trampolim (definido manualmente pelo admin)';
@@ -88,6 +91,7 @@ create table if not exists public.athlete_profiles (
   tr_progress jsonb not null default '[]'::jsonb,
   dmt_progress jsonb not null default '[]'::jsonb,
   dmt_extra_passes jsonb not null default '[]'::jsonb,
+  dmt_extra_series jsonb not null default '[]'::jsonb,
   tr_extra_series jsonb not null default '[]'::jsonb,
   dmt_target_score text,
   updated_at timestamptz not null default now()
@@ -166,6 +170,65 @@ create table if not exists public.athlete_routine_overrides (
   updated_at timestamptz not null default now(),
   primary key (athlete_id, slot)
 );
+
+-- Colunas configuráveis da tabela de personal bests
+create table if not exists public.personal_best_columns (
+  key text primary key check (key ~ '^[a-z][a-z0-9_]*$'),
+  kind text not null check (kind in ('athlete', 'pb')),
+  label text not null check (btrim(label) <> ''),
+  field text,
+  apparatus text check (apparatus is null or apparatus in ('TR', 'DMT')),
+  unit text,
+  decimals smallint not null default 3 check (decimals between 0 and 3),
+  sort_order integer not null default 0,
+  visible boolean not null default true,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now(),
+  check (
+    (kind = 'athlete' and field in ('name', 'category', 'sex', 'updated_at') and apparatus is null)
+    or (kind = 'pb' and field is null and apparatus is not null)
+  )
+);
+
+insert into public.personal_best_columns
+  (key, kind, label, field, apparatus, unit, decimals, sort_order, visible)
+values
+  ('name', 'athlete', 'Ginasta', 'name', null, null, 3, 10, true),
+  ('category', 'athlete', 'Escalão', 'category', null, null, 3, 20, true),
+  ('sex', 'athlete', 'Género', 'sex', null, null, 3, 30, true),
+  ('tof_real', 'pb', 'TOF real', null, 'TR', null, 3, 40, true),
+  ('tof_crono', 'pb', 'Cronómetro', null, 'TR', null, 3, 50, true)
+on conflict (key) do nothing;
+
+-- Personal bests por ginasta e época
+create table if not exists public.personal_bests (
+  athlete_id uuid not null references public.athletes(id) on delete cascade,
+  apparatus text not null default 'TR' check (apparatus in ('TR', 'DMT')),
+  metric text not null references public.personal_best_columns(key)
+    on update cascade,
+  value numeric(7,3) not null check (value > 0),
+  achieved_on date,
+  updated_at timestamptz not null default now(),
+  updated_by uuid references auth.users(id) on delete set null,
+  primary key (athlete_id, apparatus, metric)
+);
+
+-- Histórico imutável das alterações aos personal bests
+create table if not exists public.personal_best_history (
+  id uuid primary key default gen_random_uuid(),
+  athlete_id uuid not null references public.athletes(id) on delete cascade,
+  apparatus text not null,
+  metric text not null,
+  previous_value numeric(7,3),
+  value numeric(7,3),
+  achieved_on date,
+  action text not null check (action in ('insert', 'update', 'delete')),
+  changed_at timestamptz not null default now(),
+  changed_by uuid references auth.users(id) on delete set null
+);
+
+create index if not exists personal_best_history_athlete_idx
+  on public.personal_best_history (athlete_id, metric, changed_at desc);
 
 -- Catálogo de saltos com DD fixa
 create table if not exists public.jump_catalog (
@@ -324,6 +387,135 @@ $$;
 
 revoke all on function public.app_current_athlete_id() from public;
 grant execute on function public.app_current_athlete_id() to authenticated;
+
+-- Slug legível do ginasta (único por época, derivado do nome).
+create or replace function public.athlete_slugify(p_name text)
+returns text
+language sql
+immutable
+set search_path = ''
+as $$
+  select coalesce(
+    nullif(
+      trim(both '-' from regexp_replace(
+        translate(
+          lower(coalesce(p_name, '')),
+          'áàâãäéèêëíìîïóòôõöúùûüçñ',
+          'aaaaaeeeeiiiiooooouuuucn'
+        ),
+        '[^a-z0-9]+',
+        '-',
+        'g'
+      )),
+      ''
+    ),
+    'ginasta'
+  );
+$$;
+
+revoke all on function public.athlete_slugify(text) from public;
+
+create or replace function public.athletes_set_slug()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  v_base text;
+  v_candidate text;
+  v_suffix integer := 2;
+begin
+  if new.slug is null or btrim(new.slug) = '' then
+    v_base := public.athlete_slugify(new.name);
+    v_candidate := v_base;
+    while exists (
+      select 1
+      from public.athletes a
+      where a.season_id = new.season_id
+        and a.slug = v_candidate
+        and a.id <> new.id
+    ) loop
+      v_candidate := v_base || '-' || v_suffix;
+      v_suffix := v_suffix + 1;
+    end loop;
+    new.slug := v_candidate;
+  end if;
+  return new;
+end;
+$$;
+
+revoke all on function public.athletes_set_slug() from public;
+
+drop trigger if exists athletes_set_slug on public.athletes;
+create trigger athletes_set_slug
+  before insert or update on public.athletes
+  for each row execute function public.athletes_set_slug();
+
+-- Auditoria e histórico dos personal bests.
+create or replace function public.personal_bests_touch()
+returns trigger
+language plpgsql
+set search_path = ''
+as $$
+begin
+  new.updated_at := now();
+  new.updated_by := coalesce((select auth.uid()), new.updated_by);
+  return new;
+end;
+$$;
+
+revoke all on function public.personal_bests_touch() from public;
+
+drop trigger if exists personal_bests_touch on public.personal_bests;
+create trigger personal_bests_touch
+  before insert or update on public.personal_bests
+  for each row execute function public.personal_bests_touch();
+
+create or replace function public.personal_best_history_log()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if tg_op = 'DELETE' then
+    insert into public.personal_best_history
+      (athlete_id, apparatus, metric, previous_value, value, achieved_on, action, changed_at, changed_by)
+    values
+      (old.athlete_id, old.apparatus, old.metric, old.value, null, old.achieved_on,
+       'delete', now(), coalesce((select auth.uid()), old.updated_by));
+    return old;
+  end if;
+
+  if tg_op = 'UPDATE' then
+    if old.value is not distinct from new.value
+       and old.achieved_on is not distinct from new.achieved_on then
+      return new;
+    end if;
+    insert into public.personal_best_history
+      (athlete_id, apparatus, metric, previous_value, value, achieved_on, action, changed_at, changed_by)
+    values
+      (new.athlete_id, new.apparatus, new.metric, old.value, new.value, new.achieved_on,
+       'update', now(), coalesce(new.updated_by, (select auth.uid())));
+    return new;
+  end if;
+
+  insert into public.personal_best_history
+    (athlete_id, apparatus, metric, previous_value, value, achieved_on, action, changed_at, changed_by)
+  values
+    (new.athlete_id, new.apparatus, new.metric, null, new.value, new.achieved_on,
+     'insert', now(), coalesce(new.updated_by, (select auth.uid())));
+  return new;
+end;
+$$;
+
+revoke all on function public.personal_best_history_log() from public;
+
+drop trigger if exists personal_bests_history on public.personal_bests;
+create trigger personal_bests_history
+  after insert or update or delete on public.personal_bests
+  for each row execute function public.personal_best_history_log();
 
 -- Todo o utilizador novo (convite ou signup) entra como ginasta.
 create or replace function public.handle_new_user()
@@ -531,7 +723,8 @@ $$;
 revoke all on function public.mark_password_set() from public;
 grant execute on function public.mark_password_set() to authenticated;
 
--- Transição de épocas: cria a época seguinte e copia os ginastas ativos.
+-- Transição de épocas: copia ginastas ativos, slug, PBs e histórico, e
+-- religa as contas de ginasta ao novo registo da época.
 create or replace function public.start_new_season()
 returns jsonb
 language plpgsql
@@ -545,7 +738,12 @@ declare
   v_start date;
   v_end date;
   v_id uuid;
-  v_copied integer;
+  v_old public.athletes;
+  v_new_id uuid;
+  v_copied integer := 0;
+  v_copied_pbs integer := 0;
+  v_copied_history integer := 0;
+  v_rows integer := 0;
 begin
   if public.app_current_role() <> 'admin' then
     raise exception 'Apenas administradores podem iniciar uma nova época';
@@ -560,7 +758,6 @@ begin
     raise exception 'Não há épocas na base de dados';
   end if;
 
-  -- Rótulo seguinte: '2026/27' -> '2027/28'
   v_year := (split_part(v_current.label, '/', 1))::int + 1;
   v_label := v_year || '/' || substr((v_year + 1)::text, 3, 2);
   v_start := make_date(v_year, 8, 20);
@@ -574,28 +771,61 @@ begin
   values (v_label, v_start, v_end)
   returning id into v_id;
 
-  -- Copia apenas ginastas ativos; arquivados ficam no histórico da época.
-  -- legacy_key ganha o ano da época para não colidir com a origem.
-  insert into public.athletes
-    (season_id, legacy_key, name, sex, birth_date, birth_raw,
-     index_category, photo_path, row_index)
-  select
-    v_id,
-    a.legacy_key || '-' || v_year,
-    a.name, a.sex, a.birth_date, a.birth_raw,
-    a.index_category, a.photo_path, a.row_index
-  from public.athletes a
-  where a.season_id = v_current.id
-    and a.archived_at is null;
+  for v_old in
+    select *
+    from public.athletes a
+    where a.season_id = v_current.id
+      and a.archived_at is null
+    order by a.row_index, a.created_at
+  loop
+    insert into public.athletes
+      (season_id, legacy_key, slug, name, sex, birth_date, birth_raw,
+       index_category, photo_path, row_index)
+    values
+      (v_id,
+       v_old.legacy_key || '-' || v_year,
+       v_old.slug,
+       v_old.name, v_old.sex, v_old.birth_date, v_old.birth_raw,
+       v_old.index_category, v_old.photo_path, v_old.row_index)
+    returning id into v_new_id;
 
-  get diagnostics v_copied = row_count;
+    v_copied := v_copied + 1;
+
+    update public.app_roles
+    set athlete_id = v_new_id
+    where athlete_id = v_old.id;
+
+    insert into public.personal_bests
+      (athlete_id, apparatus, metric, value, achieved_on)
+    select
+      v_new_id, pb.apparatus, pb.metric, pb.value, pb.achieved_on
+    from public.personal_bests pb
+    where pb.athlete_id = v_old.id;
+
+    get diagnostics v_rows = row_count;
+    v_copied_pbs := v_copied_pbs + v_rows;
+
+    insert into public.personal_best_history
+      (athlete_id, apparatus, metric, previous_value, value, achieved_on,
+       action, changed_at, changed_by)
+    select
+      v_new_id, h.apparatus, h.metric, h.previous_value, h.value, h.achieved_on,
+      h.action, h.changed_at, h.changed_by
+    from public.personal_best_history h
+    where h.athlete_id = v_old.id;
+
+    get diagnostics v_rows = row_count;
+    v_copied_history := v_copied_history + v_rows;
+  end loop;
 
   return jsonb_build_object(
     'season_id', v_id,
     'label', v_label,
     'start_date', v_start,
     'end_date', v_end,
-    'copied', v_copied
+    'copied', v_copied,
+    'copied_pbs', v_copied_pbs,
+    'copied_history', v_copied_history
   );
 end;
 $$;
@@ -615,6 +845,9 @@ alter table public.athlete_profiles enable row level security;
 alter table public.tr_routines enable row level security;
 alter table public.dmt_routines enable row level security;
 alter table public.athlete_routine_overrides enable row level security;
+alter table public.personal_best_columns enable row level security;
+alter table public.personal_bests enable row level security;
+alter table public.personal_best_history enable row level security;
 alter table public.app_role_audit enable row level security;
 alter table public.jump_catalog enable row level security;
 alter table public.skill_groups enable row level security;
@@ -678,6 +911,32 @@ create policy "editor writes overrides" on public.athlete_routine_overrides
   using (public.app_is_editor())
   with check (public.app_is_editor());
 
+-- personal_best_columns: leitura autenticada; configuração só admin
+create policy "read personal best columns" on public.personal_best_columns
+  for select to authenticated using (true);
+create policy "admin writes personal best columns" on public.personal_best_columns
+  for all to authenticated
+  using (public.app_current_role() = 'admin')
+  with check (public.app_current_role() = 'admin');
+
+-- personal_bests: editores todos; ginasta só os próprios
+create policy "read personal bests" on public.personal_bests
+  for select to authenticated
+  using (public.app_is_editor() or athlete_id = public.app_current_athlete_id());
+create policy "editor writes personal bests" on public.personal_bests
+  for all to authenticated
+  using (public.app_is_editor())
+  with check (public.app_is_editor());
+create policy "ginasta writes own personal bests" on public.personal_bests
+  for all to authenticated
+  using (athlete_id = public.app_current_athlete_id())
+  with check (athlete_id = public.app_current_athlete_id());
+
+-- personal_best_history: leitura; escrita só pelo trigger
+create policy "read personal best history" on public.personal_best_history
+  for select to authenticated
+  using (public.app_is_editor() or athlete_id = public.app_current_athlete_id());
+
 -- app_role_audit
 create policy "admin reads role audit" on public.app_role_audit
   for select to authenticated
@@ -735,6 +994,9 @@ revoke all on
   public.tr_routines,
   public.dmt_routines,
   public.athlete_routine_overrides,
+  public.personal_best_columns,
+  public.personal_bests,
+  public.personal_best_history,
   public.app_role_audit,
   public.jump_catalog,
   public.skill_groups,
@@ -745,6 +1007,7 @@ from anon;
 
 grant select on public.app_roles to authenticated;
 grant select on public.app_role_audit to authenticated;
+grant select on public.personal_best_history to authenticated;
 
 grant select, insert, update, delete on
   public.seasons,
@@ -753,6 +1016,8 @@ grant select, insert, update, delete on
   public.tr_routines,
   public.dmt_routines,
   public.athlete_routine_overrides,
+  public.personal_best_columns,
+  public.personal_bests,
   public.jump_catalog,
   public.skill_groups,
   public.skills,
@@ -767,6 +1032,9 @@ grant select, insert, update, delete on
   public.tr_routines,
   public.dmt_routines,
   public.athlete_routine_overrides,
+  public.personal_best_columns,
+  public.personal_bests,
+  public.personal_best_history,
   public.app_roles,
   public.app_role_audit,
   public.jump_catalog,

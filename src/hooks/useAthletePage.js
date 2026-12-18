@@ -2,17 +2,17 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
 import { parseDivision } from '../lib/rules'
-import { cleanDmtExtras } from '../lib/dmtExtras'
 import { resolveAthleteProfile } from '../lib/profile'
 import { isExtraSeriesSlot } from '../lib/seriesEditor'
 import { scrollToId } from '../lib/scroll'
+import { resolveAthlete } from '../lib/athlete'
 import { saveAthleteWithPhoto } from '../lib/athletePhotos'
 import { useAthletePhotoUrl } from './useAthletePhotoUrl'
 import { useAthleteDocument } from './useAthleteDocument'
 
 // Toda a lógica da ficha individual: dados derivados, edição, persistência,
 // exportação e arquivamento. A página fica apenas com a composição visual.
-export function useAthletePage({ athleteId, navigate }) {
+export function useAthletePage({ athleteKey, navigate }) {
   const { isAdmin, canEdit } = useAuth()
   const {
     athletes, routines, overrides, profiles, season, jumpCatalog, skillGroups, skills, error, loading,
@@ -20,9 +20,10 @@ export function useAthletePage({ athleteId, navigate }) {
   } = useData()
 
   const athlete = useMemo(
-    () => athletes.find((item) => item.id === athleteId),
-    [athletes, athleteId],
+    () => resolveAthlete(athletes, athleteKey),
+    [athletes, athleteKey],
   )
+  const athleteId = athlete?.id || ''
   const profileRow = useMemo(
     () => profiles.find((item) => item.athlete_id === athleteId),
     [profiles, athleteId],
@@ -63,7 +64,7 @@ export function useAthletePage({ athleteId, navigate }) {
     setEditingSection('')
     setDraft(null)
     setActionError('')
-  }, [athleteId])
+  }, [athleteKey])
 
   // O editor de séries DMT fica aberto por defeito e escreve a nota alvo no
   // rascunho; por isso o rascunho tem de existir desde que o perfil carrega
@@ -74,8 +75,7 @@ export function useAthletePage({ athleteId, navigate }) {
     setDraft({
       observations: profile.observations,
       links: profile.links.map((item) => ({ ...item })),
-      dmtExtraPasses: cleanDmtExtras(profile.dmtExtraPasses),
-      dmtTarget: profile.dmtTarget || '',
+      dmtTarget: profile.dmtTarget || profile.dmtMeta || '',
     })
   }, [profile, draft])
 
@@ -117,8 +117,7 @@ export function useAthletePage({ athleteId, navigate }) {
       setDraft({
         observations: profile.observations,
         links: profile.links.map((item) => ({ ...item })),
-        dmtExtraPasses: cleanDmtExtras(profile.dmtExtraPasses),
-        dmtTarget: profile.dmtTarget || '',
+        dmtTarget: profile.dmtTarget || profile.dmtMeta || '',
       })
     }
     setEditingSection(section)
@@ -130,8 +129,6 @@ export function useAthletePage({ athleteId, navigate }) {
     run(() => updateProfile(athlete.id, {
       observations: draft.observations,
       links: draft.links.filter((link) => link.url),
-      // Linhas totalmente vazias são descartadas antes de gravar.
-      dmt_extra_passes: cleanDmtExtras(draft.dmtExtraPasses),
       dmt_target_score: String(draft.dmtTarget ?? '').trim() || null,
     }))
 
@@ -146,6 +143,11 @@ export function useAthletePage({ athleteId, navigate }) {
       }
       const patch = {}
       if (extra?.trExtraSeries) patch.tr_extra_series = extra.trExtraSeries
+      if (extra?.dmtExtraSeries) {
+        patch.dmt_extra_series = extra.dmtExtraSeries
+        // Migra definitivamente as antigas passagens extra em texto livre.
+        patch.dmt_extra_passes = []
+      }
       if (profilePatch) Object.assign(patch, profilePatch)
       if (Object.keys(patch).length) await updateProfile(athlete.id, patch)
     })

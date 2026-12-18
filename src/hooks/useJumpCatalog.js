@@ -13,7 +13,7 @@ const emptyForm = () => ({
 
 // Estado e operações do catálogo de DD. O formulário trabalha em décimos para
 // o utilizador e converte para pontos apenas ao guardar.
-export function useJumpCatalog() {
+export function useJumpCatalog({ initialTab = 'dd' } = {}) {
   const {
     jumpCatalog,
     catalogError,
@@ -25,7 +25,7 @@ export function useJumpCatalog() {
   } = useData()
 
   const [query, setQuery] = useState('')
-  const [tab, setTab] = useState('dd')
+  const [tab, setTab] = useState(initialTab)
   const [editing, setEditing] = useState(null)
   const [busy, setBusy] = useState(false)
   const [formError, setFormError] = useState('')

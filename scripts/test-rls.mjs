@@ -101,6 +101,48 @@ check(
   `status ${ginastaProfiles.status}`,
 )
 
+// Personal bests: o ginasta só lê os próprios e não altera colunas/histórico.
+const anonPbs = await request('/rest/v1/personal_bests?select=athlete_id', { token: undefined })
+check('anon não lê personal bests', anonPbs.status === 401 || anonPbs.status === 403, `status ${anonPbs.status}`)
+
+const ginastaPbs = await request('/rest/v1/personal_bests?select=athlete_id,metric,value', { token: ginastaToken })
+check(
+  'ginasta só lê personal bests próprios',
+  ginastaPbs.status === 200 &&
+    (ginastaPbs.data || []).every((row) => !ownAthleteId || row.athlete_id === ownAthleteId),
+  `status ${ginastaPbs.status}`,
+)
+
+const adminPbs = await request('/rest/v1/personal_bests?select=athlete_id&limit=1', { token: adminToken })
+check('admin lê personal bests', adminPbs.status === 200, `status ${adminPbs.status}`)
+
+const ginastaColumns = await request('/rest/v1/personal_best_columns?select=key&limit=1', { token: ginastaToken })
+check('ginasta lê configuração das colunas de PB', ginastaColumns.status === 200, `status ${ginastaColumns.status}`)
+
+const ginastaWritesColumn = await request('/rest/v1/personal_best_columns', {
+  token: ginastaToken,
+  method: 'POST',
+  body: { key: 'teste_rls', kind: 'pb', label: 'Teste RLS', apparatus: 'TR', unit: 's', decimals: 3, sort_order: 999 },
+  headers: { Prefer: 'return=minimal' },
+})
+check('ginasta não altera colunas de PB', ginastaWritesColumn.status === 401 || ginastaWritesColumn.status === 403, `status ${ginastaWritesColumn.status}`)
+
+const ginastaHistory = await request('/rest/v1/personal_best_history?select=athlete_id&limit=20', { token: ginastaToken })
+check(
+  'ginasta só lê histórico de PBs próprio',
+  ginastaHistory.status === 200 &&
+    (ginastaHistory.data || []).every((row) => !ownAthleteId || row.athlete_id === ownAthleteId),
+  `status ${ginastaHistory.status}`,
+)
+
+const ginastaWritesHistory = await request('/rest/v1/personal_best_history', {
+  token: ginastaToken,
+  method: 'POST',
+  body: { athlete_id: ownAthleteId, apparatus: 'TR', metric: 'tof_real', value: 18.1, action: 'insert' },
+  headers: { Prefer: 'return=minimal' },
+})
+check('ginasta não escreve diretamente no histórico de PBs', ginastaWritesHistory.status === 401 || ginastaWritesHistory.status === 403, `status ${ginastaWritesHistory.status}`)
+
 const ginastaUsers = await request('/rest/v1/rpc/list_users_with_roles', { token: ginastaToken, method: 'POST', body: {} })
 check('ginasta não lista utilizadores', ginastaUsers.status !== 200, `status ${ginastaUsers.status}`)
 

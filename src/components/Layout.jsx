@@ -11,7 +11,7 @@ import simbolo from '../simbolo.webp'
 const THEME_KEY = 'gtr-scp-theme'
 
 export default function Layout() {
-  const { user, isAdmin, role, homePath, signOut } = useAuth()
+  const { user, isAdmin, canEdit, role, homePath, signOut } = useAuth()
   const { season, athletes } = useData()
   const navigate = useNavigate()
   const { pathname } = useLocation()
@@ -63,10 +63,10 @@ export default function Layout() {
             <Badge tone={role === 'admin' ? 'green' : role === 'treinador' ? 'amber' : 'muted'}>
             {roleLabel(role)}
           </Badge>
-            {isAdmin && (
+            {canEdit && (
               <Link
                 to="/catalogo"
-                title="Catálogo de saltos"
+                title="Catálogo Técnico"
                 className="rounded-xl border border-[#dce5e0] p-2.5 text-[#344054] transition hover:bg-[#e6f4ec] dark:border-[#2f4037] dark:text-[#d0ddd5] dark:hover:bg-[#23332a]"
               >
                 <BookOpen size={16} />

@@ -1,15 +1,14 @@
-import { useMemo } from 'react'
-import { ArrowLeft, Download, Printer, X } from 'lucide-react'
+import { useEffect, useMemo } from 'react'
+import { ArrowLeft, Trophy, X } from 'lucide-react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { formatDate } from '../lib/rules'
+import { athletePath } from '../lib/athlete'
 import { buildSyncPartnerMap, isExternalSync } from '../lib/athleteTableView'
 import { isPastSeason } from '../lib/seasons'
-import { cleanDmtExtras } from '../lib/dmtExtras'
 import { useAuth } from '../context/AuthContext'
 import { ErrorBox, Field, inputClass } from '../components/ui'
 import { DmtCard, EditButton, Section, TrSeriesCard } from '../components/athlete/SeriesDisplay'
 import AthleteHeader from '../components/athlete/AthleteHeader'
-import DmtExtraSeries from '../components/athlete/DmtExtraSeries'
 import AthleteSkillsSection from '../components/AthleteSkillsSection'
 import AthleteEditDialog from '../components/AthleteEditDialog'
 import SeriesEditor from '../components/SeriesEditor'
@@ -30,10 +29,11 @@ const DMT_SLOTS = [
 ]
 
 export default function AthletePage() {
-  const { athleteId } = useParams()
+  const params = useParams()
+  const athleteKey = params.athleteKey ?? params.athleteId
   const navigate = useNavigate()
   const { isGinasta } = useAuth()
-  const page = useAthletePage({ athleteId, navigate })
+  const page = useAthletePage({ athleteKey, navigate })
 
   const {
     isAdmin,
@@ -55,8 +55,6 @@ export default function AthletePage() {
     draft,
     setDraft,
     photoUrl,
-    onExportWord,
-    onPrint,
     beginEdit,
     saveProfile,
     saveSeries,
@@ -68,6 +66,14 @@ export default function AthletePage() {
     error,
     loading,
   } = page
+
+  // Links antigos com UUID (incluindo o redirect de login) passam a mostrar
+  // o slug legível sem adicionar uma entrada extra ao histórico do browser.
+  useEffect(() => {
+    if (athlete?.slug && athleteKey !== athlete.slug) {
+      navigate(`/ginasta/${athlete.slug}`, { replace: true })
+    }
+  }, [athlete, athleteKey, navigate])
 
   // Épocas terminadas são histórico: dados base, séries e perfis ficam só
   // de leitura. Saltos de treino (catálogo global) continuam editáveis.
@@ -90,9 +96,7 @@ export default function AthletePage() {
         <p className="mb-3 text-sm text-[#667085]">
           {isGinasta ? 'A tua ficha ainda não está disponível.' : 'Ginasta não encontrado.'}
         </p>
-        {isGinasta ? (
-          <span className="text-xs font-bold text-[#50616c] dark:text-[#9cb0a4]">O meu perfil</span>
-        ) : (
+        {!isGinasta && (
           <Link to="/" className="btn-primary">Voltar ao Mapa Geral</Link>
         )}
       </div>
@@ -105,6 +109,16 @@ export default function AthletePage() {
       key: series.key,
       title: series.label || `Série extra ${index + 1}`,
       isExtra: true,
+    })),
+  ]
+
+  const dmtSlots = [
+    ...DMT_SLOTS,
+    ...profile.dmtExtraSeries.map((series, index) => ({
+      key: series.key,
+      title: series.label || `Série extra ${index + 1}`,
+      isExtra: true,
+      pass: series.pass || 'F2',
     })),
   ]
 
@@ -123,29 +137,36 @@ export default function AthletePage() {
     <div>
       <div className="no-print mb-4 flex flex-wrap items-center justify-between gap-2">
         {isGinasta ? (
-          <span className="text-xs font-bold text-[#50616c] dark:text-[#9cb0a4]">
-            O meu perfil
-          </span>
-        ) : (
-          <Link to="/" className="btn-secondary">
-            <ArrowLeft size={15} /> Voltar ao Mapa Geral
+          <Link to="/pbs" className="btn-secondary ml-auto">
+            <Trophy size={15} /> PBs
           </Link>
+        ) : (
+          <>
+            <Link to="/" className="btn-secondary">
+              <ArrowLeft size={15} /> Voltar ao Mapa Geral
+            </Link>
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                value={athlete.id}
+                onChange={(event) => {
+                  const selected = athletes.find((item) => item.id === event.target.value)
+                  if (selected) navigate(athletePath(selected))
+                }}
+                className="max-w-[220px] rounded-xl border border-[#dce5e0] bg-white px-3 py-2.5 text-xs font-semibold dark:border-[#2f4037] dark:bg-[#18221c] dark:text-white sm:max-w-[260px]"
+              >
+                {athletes.map((item) => (
+                  <option key={item.id} value={item.id}>{item.name} ({item.autoCategory})</option>
+                ))}
+              </select>
+              <Link
+                to={`/catalogo?tab=pbs&ginasta=${athlete.id}`}
+                className="btn-secondary"
+              >
+                <Trophy size={15} /> PBs
+              </Link>
+            </div>
+          </>
         )}
-        <div className="flex flex-wrap items-center gap-2">
-          {!isGinasta && (
-            <select
-              value={athlete.id}
-              onChange={(event) => navigate(`/ginasta/${event.target.value}`)}
-              className="max-w-[220px] rounded-xl border border-[#dce5e0] bg-white px-3 py-2.5 text-xs font-semibold dark:border-[#2f4037] dark:bg-[#18221c] dark:text-white sm:max-w-[260px]"
-            >
-              {athletes.map((item) => (
-                <option key={item.id} value={item.id}>{item.name} ({item.autoCategory})</option>
-              ))}
-            </select>
-          )}
-          <button onClick={onExportWord} className="btn-secondary"><Download size={15} /> Word</button>
-          <button onClick={onPrint} className="btn-primary"><Printer size={15} /> PDF / Imprimir</button>
-        </div>
       </div>
 
       {actionError && (
@@ -262,7 +283,7 @@ export default function AthletePage() {
               <SeriesEditor
                 key={`dmt-${athlete.id}`}
                 apparatus="DMT"
-                slots={DMT_SLOTS}
+                slots={dmtSlots}
                 profile={profile}
                 jumpCatalog={jumpCatalog}
                 busy={busy}
@@ -271,7 +292,6 @@ export default function AthletePage() {
                 onSave={(changes, extra, observations) =>
                   saveSeries(changes, extra, {
                     dmt_target_score: String(observations ?? '').trim() || null,
-                    dmt_extra_passes: cleanDmtExtras(draft.dmtExtraPasses),
                   })
                 }
                 onCreatePreset={savePreset}
@@ -289,16 +309,15 @@ export default function AthletePage() {
             <div className="grid gap-3 md:grid-cols-2">
               <DmtCard title="Passagem 1 (F1)" data={profile.dmtF1} />
               <DmtCard title="Passagem 2 (F2)" data={profile.dmtF2} tone="dark" />
+              {profile.dmtExtraSeries.map((series, index) => (
+                <DmtCard
+                  key={series.key || `dmtExtra${index + 1}`}
+                  title={series.label || `Série extra ${index + 1}`}
+                  data={series}
+                />
+              ))}
             </div>
           </div>
-          {/* Séries extra: geridas dentro da mesma sessão de edição, gravadas
-              pelo mesmo botão das séries (patch inclui dmt_extra_passes). */}
-          <DmtExtraSeries
-            profile={profile}
-            draft={draft}
-            setDraft={setDraft}
-            open={Boolean(editable && editingSection === 'dmt' && draft)}
-          />
         </Section>
       )}
 

@@ -8,12 +8,15 @@ import {
   deleteTrPreset as apiDeleteTrPreset,
   fetchAthleteSkills as apiFetchAthleteSkills,
   fetchAthleteSkillNotes as apiFetchAthleteSkillNotes,
+  fetchPersonalBestHistoryForAthlete as apiFetchPersonalBestHistoryForAthlete,
   insertAthlete as apiInsertAthlete,
   saveAthleteSkills as apiSaveAthleteSkills,
   saveAthleteSkillNote as apiSaveAthleteSkillNote,
   saveDmtPreset as apiSaveDmtPreset,
   saveJumpCatalog as apiSaveJumpCatalog,
   saveOverride as apiSaveOverride,
+  savePersonalBest as apiSavePersonalBest,
+  savePersonalBestColumns as apiSavePersonalBestColumns,
   saveSkill as apiSaveSkill,
   saveSkillGroup as apiSaveSkillGroup,
   saveTrPreset as apiSaveTrPreset,
@@ -24,6 +27,7 @@ import {
 import { enrichAthlete as enrichAthleteData, getReferenceYear } from '../lib/athlete'
 import { replaceOrAppendRoutine } from '../lib/presetCatalog'
 import { byCode, byCodePt, byLabel, bySortOrder } from '../context/data/state'
+import { sortPbColumns } from '../lib/personalBests'
 
 // Todas as mutações da app. Cada callback actualiza o estado local com o
 // resultado da API para evitar um refetch completo depois de cada acção.
@@ -92,6 +96,53 @@ export function useDataMutations({ season, setData }) {
         saved,
       ],
     }))
+    return saved
+  }, [setData])
+
+  const savePersonalBest = useCallback(async (args) => {
+    const saved = await apiSavePersonalBest(args)
+    const apparatus = args.apparatus || 'TR'
+    let historyRows = null
+    try {
+      historyRows = await apiFetchPersonalBestHistoryForAthlete(args.athleteId)
+    } catch {
+      historyRows = null
+    }
+    setData((current) => {
+      const remaining = current.personalBests.filter(
+        (item) =>
+          !(
+            item.athlete_id === args.athleteId &&
+            (item.apparatus || 'TR') === apparatus &&
+            item.metric === args.metric
+          ),
+      )
+      const history = historyRows
+        ? [
+            ...current.personalBestHistory.filter(
+              (row) => row.athlete_id !== args.athleteId,
+            ),
+            ...historyRows,
+          ]
+        : current.personalBestHistory
+      return {
+        ...current,
+        personalBests: saved ? [...remaining, saved] : remaining,
+        personalBestHistory: history,
+      }
+    })
+    return saved
+  }, [setData])
+
+  const savePersonalBestColumns = useCallback(async (columns) => {
+    const saved = await apiSavePersonalBestColumns(columns)
+    setData((current) => {
+      const fixed = current.personalBestColumns.filter((column) => column.kind !== 'pb')
+      return {
+        ...current,
+        personalBestColumns: sortPbColumns([...fixed, ...saved]),
+      }
+    })
     return saved
   }, [setData])
 
@@ -235,6 +286,8 @@ export function useDataMutations({ season, setData }) {
       archiveAthlete,
       restoreAthlete,
       updateProfile,
+      savePersonalBest,
+      savePersonalBestColumns,
       saveOverride,
       createPreset,
       saveJumpCatalog,
@@ -249,6 +302,7 @@ export function useDataMutations({ season, setData }) {
       archiveSkill,
       fetchAthleteSkills: apiFetchAthleteSkills,
       fetchAthleteSkillNotes: apiFetchAthleteSkillNotes,
+      fetchPersonalBestHistoryForAthlete: apiFetchPersonalBestHistoryForAthlete,
       saveAthleteSkills: apiSaveAthleteSkills,
       saveAthleteSkillNote: apiSaveAthleteSkillNote,
     }),
@@ -258,6 +312,8 @@ export function useDataMutations({ season, setData }) {
       archiveAthlete,
       restoreAthlete,
       updateProfile,
+      savePersonalBest,
+      savePersonalBestColumns,
       saveOverride,
       createPreset,
       saveJumpCatalog,

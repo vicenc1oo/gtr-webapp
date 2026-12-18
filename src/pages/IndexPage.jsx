@@ -14,6 +14,7 @@ import {
   isExternalSync,
   SEX_GROUPS,
 } from '../lib/athleteTableView'
+import { athletePath } from '../lib/athlete'
 import { saveAthleteWithPhoto } from '../lib/athletePhotos'
 import { canStartNextSeason, nextSeasonLabel, seasonStatus } from '../lib/seasons'
 import { startNewSeason } from '../lib/data'
@@ -54,9 +55,9 @@ export default function IndexPage() {
     if (!nextLabel) return
     const confirmed = window.confirm(
       `Iniciar a época ${nextLabel} (início a 20 de agosto)?\n\n` +
-        'Os ginastas ativos são copiados com nome, género, data de nascimento e fotografia; ' +
-        'os escalões recalculam automaticamente. Divisões, equipas, pares de sincronizado e ' +
-        'perfis começam em branco. A época atual fica guardada como histórico.',
+        'Os ginastas ativos são copiados com nome, género, data de nascimento, fotografia e ' +
+        'personal bests de TOF; os escalões recalculam automaticamente. Divisões, equipas, ' +
+        'pares de sincronizado e perfis começam em branco. A época atual fica guardada como histórico.',
     )
     if (!confirmed) return
     setSeasonError('')
@@ -287,7 +288,7 @@ export default function IndexPage() {
 
               <div className="mb-3 grid grid-cols-1 gap-2 md:hidden">
                 {sexGroup.list.map((athlete) => (
-                  <Link key={athlete.id} to={`/ginasta/${athlete.id}`} className="card flex items-center gap-3 p-3 transition hover:border-[#0b6b3a]">
+                  <Link key={athlete.id} to={athletePath(athlete)} className="card flex items-center gap-3 p-3 transition hover:border-[#0b6b3a]">
                     <AthleteAvatar
                       athlete={athlete}
                       fallback={athlete.name.slice(0, 2).toUpperCase()}
@@ -337,7 +338,7 @@ export default function IndexPage() {
                           />
                         </td>
                         <td className="py-2.5 pl-3 pr-1.5 font-bold text-[#0b6b3a] dark:text-[#4ade80]">
-                          <Link to={`/ginasta/${athlete.id}`} className="hover:underline">{athlete.name}</Link>
+                          <Link to={athletePath(athlete)} className="hover:underline">{athlete.name}</Link>
                         </td>
                         <td className="whitespace-nowrap py-2.5 pl-1.5 pr-3">{athlete.birth_raw || '—'}</td>
                         <td className="px-3 py-2.5">{athlete.age ?? '—'}</td>

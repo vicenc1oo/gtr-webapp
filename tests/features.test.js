@@ -112,8 +112,18 @@ describe('exportação Word', () => {
           { key: 'dismount', code: '', name: '', dd: '' },
         ],
       },
-      dmtExtraPasses: [
-        { label: 'Série extra', mount: 'Vela', spotter: '', dismount: '', dd: '13' },
+      dmtExtraSeries: [
+        {
+          label: 'Série extra',
+          dd: '1.3',
+          exec: '8.5',
+          total: '15.5',
+          elements: [
+            { key: 'mount', code: '', name: 'Vela', dd: '1.3' },
+            { key: 'spotter', code: '', name: '', dd: '' },
+            { key: 'dismount', code: '', name: '', dd: '' },
+          ],
+        },
       ],
     }
     const html = buildAthleteDocHtml(athlete, dmtProfile, trDiv, dmtDiv)

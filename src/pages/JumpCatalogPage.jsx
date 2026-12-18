@@ -1,5 +1,5 @@
 import { ArrowLeft, BookOpen, Plus } from 'lucide-react'
-import { Link, Navigate } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { scrollToId } from '../lib/scroll'
 import { useAuth } from '../context/AuthContext'
 import { useJumpCatalog } from '../hooks/useJumpCatalog'
@@ -12,16 +12,20 @@ import TrPresetCatalog from '../components/catalog/TrPresetCatalog'
 import JumpCatalogForm from '../components/catalog/JumpCatalogForm'
 import JumpCatalogTable from '../components/catalog/JumpCatalogTable'
 import SkillCatalogPanel from '../components/SkillCatalogPanel'
+import PersonalBestsPanel from '../components/personalBests/PersonalBestsPanel'
 
 const TABS = [
   { key: 'dd', label: 'DD de saltos' },
   { key: 'trSeries', label: 'Séries TR' },
   { key: 'dmtSeries', label: 'Séries DMT' },
   { key: 'skills', label: 'Saltos a treinar' },
+  { key: 'pbs', label: 'Personal Bests' },
 ]
 
 export default function JumpCatalogPage() {
-  const { isAdmin } = useAuth()
+  const { isAdmin, canEdit } = useAuth()
+  const [searchParams] = useSearchParams()
+  const initialTab = !isAdmin || searchParams.get('tab') === 'pbs' ? 'pbs' : 'dd'
   const {
     jumpCatalog,
     catalogError,
@@ -43,18 +47,20 @@ export default function JumpCatalogPage() {
     cancelEdit,
     save,
     remove,
-  } = useJumpCatalog()
+  } = useJumpCatalog({ initialTab })
   const dmtPresets = useDmtPresetCatalog()
   const trPresets = useTrPresetCatalog()
 
-  if (!isAdmin) return <Navigate to="/" replace />
+  if (!canEdit) return <Navigate to="/" replace />
+
+  const visibleTabs = isAdmin ? TABS : TABS.filter((item) => item.key === 'pbs')
 
   if (loading && !jumpCatalog.length) {
-    return <Spinner label="A carregar catálogo de saltos…" />
+    return <Spinner label="A carregar catálogo técnico…" />
   }
 
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className={`mx-auto ${tab === 'pbs' ? 'max-w-[1200px]' : 'max-w-5xl'}`}>
       <div className="mb-5 flex flex-wrap items-start justify-between gap-3">
         <div>
           <Link
@@ -64,14 +70,13 @@ export default function JumpCatalogPage() {
             <ArrowLeft size={15} /> Voltar ao Mapa Geral
           </Link>
           <h1 className="flex items-center gap-2 text-xl font-extrabold tracking-tight text-[#0b6b3a] dark:text-[#4ade80]">
-            <BookOpen size={21} /> Catálogo de saltos
+            <BookOpen size={21} /> Catálogo Técnico
           </h1>
           <p className="mt-1 max-w-2xl text-xs text-[#667085] dark:text-[#9cb0a4]">
-            DD fixa para saltos sem código FIG reconhecido (TR e DMT), em décimos
-            (13 = 1,3 pontos). O catálogo tem prioridade sobre a fórmula
-            automática. A aba «Séries TR» gere as séries de 10 elementos, com DD
-            automática e dados de voo; a aba «Séries DMT» gere as séries completas
-            F1/F2 e as respetivas observações.
+            DD de saltos, séries TR e DMT, saltos a treinar e personal bests.
+            {isAdmin
+              ? ' A DD fixa tem prioridade sobre a fórmula automática; as restantes abas geram séries completas, progressões e recordes.'
+              : ' Neste espaço podes consultar e editar a tabela de personal bests.'}
           </p>
         </div>
         <div className="flex gap-2">
@@ -88,8 +93,8 @@ export default function JumpCatalogPage() {
         </div>
       </div>
 
-      <div className="mb-4 flex gap-1 rounded-xl border border-[#dce5e0] bg-white p-1 dark:border-[#2f4037] dark:bg-[#151f19]">
-        {TABS.map((item) => (
+      <div className="mb-4 flex gap-1 overflow-x-auto rounded-xl border border-[#dce5e0] bg-white p-1 dark:border-[#2f4037] dark:bg-[#151f19]">
+        {visibleTabs.map((item) => (
           <button
             key={item.key}
             type="button"
@@ -105,23 +110,25 @@ export default function JumpCatalogPage() {
         ))}
       </div>
 
-      {tab === 'skills' && <SkillCatalogPanel />}
+      {tab === 'pbs' && <PersonalBestsPanel />}
 
-      {tab === 'trSeries' && (
+      {tab === 'skills' && isAdmin && <SkillCatalogPanel />}
+
+      {tab === 'trSeries' && isAdmin && (
         <TrPresetCatalog
           {...trPresets}
           jumpCatalog={jumpCatalog}
         />
       )}
 
-      {tab === 'dmtSeries' && (
+      {tab === 'dmtSeries' && isAdmin && (
         <DmtPresetCatalog
           {...dmtPresets}
           jumpCatalog={jumpCatalog}
         />
       )}
 
-      {tab === 'dd' && (
+      {tab === 'dd' && isAdmin && (
         <>
           {notice && <CatalogNotice tone="success" className="mb-3">{notice}</CatalogNotice>}
           {catalogError && <CatalogNotice tone="warning" className="mb-3">{catalogError}</CatalogNotice>}

@@ -88,22 +88,29 @@ const emptyCustomFor = (apparatus, jumpCatalog, category) =>
   customFromSeries(apparatus, null, jumpCatalog, category)
 
 // Séries extra vivem no perfil do ginasta (jsonb) e não nos overrides, que
-// têm um constraint fixo para F1/F2/2.º Plano.
-export const isExtraSeriesSlot = (slot) => /^trExtra\d+$/.test(String(slot || ''))
+// têm um constraint fixo para F1/F2/2.º Plano. TR e DMT usam o mesmo formato.
+export const isExtraSeriesSlot = (slot) => /^(?:tr|dmt)Extra\d+$/.test(String(slot || ''))
 
-export function nextExtraSlot(slots = []) {
+export function nextExtraSlot(slots = [], apparatus = 'TR') {
+  const prefix = apparatus === 'DMT' ? 'dmt' : 'tr'
+  const re = new RegExp(`^${prefix}Extra(\\d+)$`)
   const index = slots.reduce((max, slot) => {
-    const match = /^trExtra(\d+)$/.exec(slot?.key || '')
+    const match = re.exec(slot?.key || '')
     return match ? Math.max(max, Number(match[1])) : max
   }, 0) + 1
-  return { key: `trExtra${index}`, title: `Série extra ${index}`, isExtra: true }
+  return { key: `${prefix}Extra${index}`, title: `Série extra ${index}`, isExtra: true }
 }
 
-// Séries extra vivem em profile.trExtraSeries (array), não em profile[slot.key].
+const isDmtExtraSlot = (slot) =>
+  slot?.apparatus === 'DMT' || String(slot?.key || '').startsWith('dmtExtra')
+
+// Séries extra vivem em profile.trExtraSeries / profile.dmtExtraSeries
+// (arrays), não em profile[slot.key].
 export function profileSeriesForSlot(slot, profile) {
   if (!slot || !profile) return undefined
   if (slot.isExtra || isExtraSeriesSlot(slot.key)) {
-    const extras = Array.isArray(profile.trExtraSeries) ? profile.trExtraSeries : []
+    const source = isDmtExtraSlot(slot) ? profile.dmtExtraSeries : profile.trExtraSeries
+    const extras = Array.isArray(source) ? source : []
     return extras.find((item) => item?.key === slot.key)
   }
   return profile[slot.key]
@@ -207,21 +214,27 @@ export function buildSavePayload(slots, entries) {
 
 // Payload completo das séries extra. É enviado juntamente com os overrides das
 // séries fixas para que adicionar/remover seja guardado num único update.
-export function buildExtraSeriesPayload(slots, entries, profile = {}, jumpCatalog = []) {
+export function buildExtraSeriesPayload(
+  slots,
+  entries,
+  profile = {},
+  jumpCatalog = [],
+  apparatus = 'TR',
+) {
   return slots.filter((slot) => slot.isExtra).map((slot) => {
     const entry = entries[slot.key]
     const presetId =
       entry?.mode === 'preset'
         ? entry.presetCode
         : entry?.mode === 'auto'
-          ? profile[slot.key]?.presetId || ''
+          ? profileSeriesForSlot(slot, profile)?.presetId || ''
           : ''
     const score = normalizeTrScore(entry?.score)
     const scoreData = hasTrScore(score) ? { score } : null
     const customData =
       entry?.mode === 'custom'
         ? withScore(entry.custom, score)
-        : scoreData || (presetId ? null : emptyCustomFor('TR', jumpCatalog))
+        : scoreData || (presetId ? null : emptyCustomFor(apparatus, jumpCatalog))
     return { key: slot.key, presetId, customData }
   })
 }

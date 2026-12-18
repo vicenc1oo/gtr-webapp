@@ -33,6 +33,14 @@ values
   ('a0000000-0000-4000-8000-000000000004', 'Progredir os saltos duplos para a F2.', '[]', '[]', '[]', '[]', '[]')
 on conflict (athlete_id) do nothing;
 
+-- Personal bests de demonstração (TOF em TR)
+insert into public.personal_bests (athlete_id, apparatus, metric, value, achieved_on)
+values
+  ('a0000000-0000-4000-8000-000000000001', 'TR', 'tof_real', 19.800, date '2026-11-15'),
+  ('a0000000-0000-4000-8000-000000000001', 'TR', 'tof_crono', 19.500, date '2026-11-15'),
+  ('a0000000-0000-4000-8000-000000000002', 'TR', 'tof_real', 18.400, date '2026-10-20')
+on conflict (athlete_id, apparatus, metric) do nothing;
+
 -- Catálogo de saltos com DD fixa
 insert into public.jump_catalog (apparatus, code, code_key, name, dd, notes)
 values

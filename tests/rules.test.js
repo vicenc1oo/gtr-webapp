@@ -431,6 +431,41 @@ describe('visibilidade dos aparelhos', () => {
     )
     expect(noTr.trExtraSeries).toEqual([])
   })
+
+  it('resolve séries extra de DMT no mesmo formato das de TR', () => {
+    const profile = resolveAthleteProfile(athlete, {
+      routines,
+      overrides: [],
+      profileRow: {
+        dmt_extra_series: [
+          {
+            key: 'dmtExtra1',
+            presetId: '',
+            customData: {
+              label: 'Extra DMT',
+              meta: 'Observação',
+              exec: '8.5',
+              total: '15.5',
+              dd: '',
+              elements: [
+                { key: 'mount', name: 'Vela', code: '', dd: '' },
+                { key: 'spotter', name: '', code: '', dd: '' },
+                { key: 'dismount', name: '', code: '', dd: '' },
+              ],
+            },
+          },
+        ],
+      },
+    })
+    expect(profile.dmtExtraSeries).toHaveLength(1)
+    expect(profile.dmtExtraSeries[0]).toMatchObject({
+      key: 'dmtExtra1',
+      label: 'Extra DMT',
+      meta: 'Observação',
+      exec: '8.5',
+      isCustom: true,
+    })
+  })
 })
 
 describe('utilitários', () => {

@@ -12,6 +12,18 @@ export function getReferenceYear(season) {
   return start ? Number(start.slice(0, 4)) : new Date().getFullYear()
 }
 
+// Resolve um ginasta pelo UUID interno ou pelo slug legível do URL.
+export function resolveAthlete(athletes, key) {
+  if (!key) return null
+  return (athletes || []).find((athlete) => athlete.id === key || athlete.slug === key) || null
+}
+
+// Caminho canónico da ficha: usa o slug quando existe, com fallback ao UUID.
+export function athletePath(athlete) {
+  const key = athlete?.slug || athlete?.id
+  return key ? `/ginasta/${key}` : '/'
+}
+
 export function enrichAthlete(athlete, referenceYear) {
   if (!athlete) return athlete
   return normalizeAthleteDivisions({

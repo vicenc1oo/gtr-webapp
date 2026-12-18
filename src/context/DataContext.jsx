@@ -21,6 +21,7 @@ const SEASON_SCOPED_MUTATIONS = [
   'deleteDmtPreset',
   'saveTrPreset',
   'deleteTrPreset',
+  'savePersonalBest',
 ]
 
 export function DataProvider({ children }) {
@@ -37,10 +38,13 @@ export function DataProvider({ children }) {
 
   // Épocas em preparação (antes de 20/08) são editáveis para se poderem
   // preencher; épocas terminadas são histórico.
-  const editable = Boolean(canEdit && data.season && !isPastSeason(data.season))
+  const seasonOpen = Boolean(data.season && !isPastSeason(data.season))
+  const editable = Boolean(canEdit && seasonOpen)
 
+  // O bloqueio de época histórica aplica-se a qualquer papel: o ginasta
+  // também grava os seus PBs quando a época está aberta.
   const guardedMutations = useMemo(() => {
-    if (editable) return mutations
+    if (seasonOpen) return mutations
     const guard = () => () => Promise.reject(new Error('Épocas terminadas são só de leitura.'))
     return Object.fromEntries(
       Object.entries(mutations).map(([name, fn]) => [
@@ -48,7 +52,7 @@ export function DataProvider({ children }) {
         SEASON_SCOPED_MUTATIONS.includes(name) ? guard(fn) : fn,
       ]),
     )
-  }, [editable, mutations])
+  }, [seasonOpen, mutations])
 
   const value = useMemo(
     () => ({

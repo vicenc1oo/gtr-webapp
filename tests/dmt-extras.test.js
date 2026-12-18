@@ -1,7 +1,4 @@
 import { describe, expect, it } from 'vitest'
-import React from 'react'
-import { renderToStaticMarkup } from 'react-dom/server'
-import DmtExtraSeries from '../src/components/athlete/DmtExtraSeries'
 import {
   addDmtExtra,
   cleanDmtExtras,
@@ -11,7 +8,10 @@ import {
   updateDmtExtraAt,
 } from '../src/lib/dmtExtras'
 
-describe('séries extra de DMT', () => {
+// Utilitários das antigas passagens extra de DMT em texto livre. A UI dessas
+// passagens foi substituída pelo editor de séries extra (igual ao TR); estes
+// helpers ficam para converter/limpar dados antigos.
+describe('dados antigos das séries extra de DMT', () => {
   it('reconhece uma linha vazia, mesmo com espaços', () => {
     expect(isEmptyDmtExtra(emptyDmtExtra())).toBe(true)
     expect(isEmptyDmtExtra({ label: '   ', mount: '', dd: '' })).toBe(true)
@@ -50,37 +50,5 @@ describe('séries extra de DMT', () => {
     expect(removed[0].label).toBe('')
     expect(updateDmtExtraAt(null, 0, 'dd', '1')).toEqual([])
     expect(removeDmtExtraAt(undefined, 3)).toEqual([])
-  })
-
-  it('mostra a terminologia e os campos das séries extra', () => {
-    const html = renderToStaticMarkup(
-      React.createElement(DmtExtraSeries, {
-        profile: {
-          dmtExtraPasses: [{ ...emptyDmtExtra(), label: 'Série A', mount: 'Vela' }],
-        },
-        open: true,
-        draft: { dmtExtraPasses: [emptyDmtExtra(), { ...emptyDmtExtra(), label: 'Série B' }] },
-        setDraft: () => {},
-      }),
-    )
-
-    expect(html).toContain('Séries extra')
-    expect(html).toContain('Adicionar série')
-    expect(html).toContain('Série extra 1')
-    expect(html).toContain('Série extra 2')
-    expect(html).toContain('Salto 1')
-    expect(html).toContain('DD')
-    expect(html).toContain('Remover série extra 1')
-  })
-
-  it('mostra o estado vazio quando não há séries', () => {
-    const html = renderToStaticMarkup(
-      React.createElement(DmtExtraSeries, {
-        profile: { dmtExtraPasses: [] },
-        open: false,
-      }),
-    )
-
-    expect(html).toContain('Sem séries extra.')
   })
 })

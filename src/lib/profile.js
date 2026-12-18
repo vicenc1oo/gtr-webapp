@@ -23,7 +23,7 @@ import {
 } from './dmtDifficulty'
 import { getEliteClass } from './elite'
 import { cleanDmtExtras } from './dmtExtras'
-import { cloneElements, isExtraSeriesSlot } from './seriesEditor'
+import { cloneElements, isEmptyCustom, isExtraSeriesSlot } from './seriesEditor'
 import { normalizeTrScore } from './trScores'
 
 const DEFAULT_TR_PROGRESS = [
@@ -123,6 +123,64 @@ function resolveTrExtraSeries(record, index, routines, catalog, sex) {
   }
 }
 
+// Séries extra de DMT no mesmo formato das de TR: { key, presetId, customData }.
+// A coluna antiga `dmt_extra_passes` é convertida em memória enquanto não
+// houver dados no formato novo.
+function legacyDmtExtraRecords(profileRow) {
+  return cleanDmtExtras(profileRow?.dmt_extra_passes).map((pass, index) => ({
+    key: `dmtExtra${index + 1}`,
+    presetId: '',
+    customData: {
+      label: pass.label || '',
+      meta: '',
+      exec: pass.exec || '',
+      total: pass.total || '',
+      dd: pass.dd || '',
+      mount: pass.mount || '',
+      spotter: pass.spotter || '',
+      dismount: pass.dismount || '',
+      elements: DMT_ELEMENT_KEYS.map((key) => ({
+        key,
+        name: pass[key] || '',
+        code: '',
+        dd: '',
+        repeatConfirmed: false,
+      })),
+    },
+  }))
+}
+
+function resolveDmtExtraSeries(record, index, routines, catalog, category) {
+  const rawKey = String(record?.key || '')
+  const key = /^dmtExtra\d+$/.test(rawKey) ? rawKey : `dmtExtra${index + 1}`
+  const preset = record?.presetId
+    ? routines.find((item) => Boolean(item?.pass) && item.code === record.presetId)
+    : null
+  const custom = record?.customData
+  const source = preset || custom || {}
+
+  const base = {
+    key,
+    id: preset?.id || null,
+    code: record?.presetId || '',
+    pass: preset?.pass || record?.pass || 'F2',
+    label: custom?.label || preset?.label || '',
+    meta: custom?.meta || preset?.meta || '',
+    exec: custom?.exec || preset?.exec || '',
+    total: custom?.total || preset?.total || '',
+    mount: custom?.mount || preset?.mount || '',
+    spotter: custom?.spotter || preset?.spotter || '',
+    dismount: custom?.dismount || preset?.dismount || '',
+    dd: custom?.dd || preset?.dd || '',
+    presetId: record?.presetId || '',
+    isCustom: !preset,
+    isCleared: false,
+    elements: dmtElementsFromRoutine(source),
+  }
+
+  return withDmtDifficulties(base, catalog, category)
+}
+
 function hasDmtRecords(athlete, { dmtF1, dmtF2, profileRow, overrides = [] } = {}) {
   const validRaw = [athlete?.dmt1_raw, athlete?.dmt2_raw].some((raw) => {
     const parsed = parseDivision(raw)
@@ -145,11 +203,17 @@ function hasDmtRecords(athlete, { dmtF1, dmtF2, profileRow, overrides = [] } = {
       hasText(pass?.dismount),
   )
 
+  const hasExtraSeries = (profileRow?.dmt_extra_series || []).some(
+    (record) =>
+      hasText(record?.presetId) ||
+      (record?.customData && !isEmptyCustom(record.customData)),
+  )
+
   const hasRoutineJumps = [dmtF1, dmtF2].some((routine) =>
     [routine?.mount, routine?.spotter, routine?.dismount].some(hasText),
   )
 
-  return validRaw || hasCustomDmt || hasExtraPass || hasRoutineJumps
+  return validRaw || hasCustomDmt || hasExtraPass || hasExtraSeries || hasRoutineJumps
 }
 
 export function resolveAthleteProfile(athlete, { routines, overrides, profileRow, jumpCatalog = [] }) {
@@ -178,6 +242,11 @@ export function resolveAthleteProfile(athlete, { routines, overrides, profileRow
   const category = athlete?.autoCategory ?? athlete?.index_category
   const dmtF1 = recordsDmt ? withDmtDifficulties(rawDmtF1, jumpCatalog, category) : blankDmtRoutine('F1')
   const dmtF2 = recordsDmt ? withDmtDifficulties(rawDmtF2, jumpCatalog, category) : blankDmtRoutine('F2')
+
+  const dmtExtraRecords =
+    Array.isArray(profileRow?.dmt_extra_series) && profileRow.dmt_extra_series.length
+      ? profileRow.dmt_extra_series
+      : legacyDmtExtraRecords(profileRow)
 
   const trProgress =
     Array.isArray(profileRow?.tr_progress) && profileRow.tr_progress.length
@@ -244,6 +313,11 @@ export function resolveAthleteProfile(athlete, { routines, overrides, profileRow
       isCleared: overrideFor('dmtF2')?.custom_data?.cleared === true,
       ...dmtF2,
     },
+    dmtExtraSeries: recordsDmt
+      ? dmtExtraRecords.map((record, index) =>
+          resolveDmtExtraSeries(record, index, routines, jumpCatalog, category),
+        )
+      : [],
     dmtExtraPasses: recordsDmt ? cleanDmtExtras(profileRow?.dmt_extra_passes) : [],
     trProgress,
     dmtProgress,

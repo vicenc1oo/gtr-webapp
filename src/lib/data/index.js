@@ -12,6 +12,11 @@ export {
   upsertProfile,
 } from './athletes'
 export { deleteJumpCatalog, saveJumpCatalog } from './jumpCatalog'
+export {
+  fetchPersonalBestHistoryForAthlete,
+  savePersonalBest,
+  savePersonalBestColumns,
+} from './personalBests'
 export { deleteDmtPreset, saveDmtPreset } from './dmtRoutines'
 export { buildTrPresetPayload, deleteTrPreset, saveTrPreset } from './trRoutines'
 export {

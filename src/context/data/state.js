@@ -11,8 +11,12 @@ export const EMPTY_DATA = {
   jumpCatalog: [],
   skillGroups: [],
   skills: [],
+  personalBests: [],
+  personalBestHistory: [],
+  personalBestColumns: [],
   catalogError: '',
   skillCatalogError: '',
+  personalBestsError: '',
 }
 
 export const bySortOrder = (a, b) =>
