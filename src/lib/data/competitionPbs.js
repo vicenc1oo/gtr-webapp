@@ -1,9 +1,13 @@
 // Personal bests de competição (TR e DMT): versões imutáveis das séries e
 // gravação/remoção dos PBs ligados a essas versões.
 
-import { normalizeCompetitionPb } from '../competitionPbs'
+import {
+  normalizeCompetitionPb,
+  normalizeCompetitionPbHistoryRow,
+} from '../competitionPbs'
 import {
   COMPETITION_PBS_MIGRATION_HINT,
+  isMissingTableError,
   requireSupabase,
   runWithMigrationHint,
 } from './errors'
@@ -103,4 +107,18 @@ export async function deleteCompetitionPb({ athleteId, apparatus, slotKey }) {
         .eq('slot_key', slotKey),
     COMPETITION_PBS_MIGRATION_HINT,
   )
+}
+
+export async function fetchCompetitionPbHistoryForAthlete(athleteId) {
+  const supabase = requireSupabase()
+  const { data, error } = await supabase
+    .from('competition_pb_history')
+    .select('*')
+    .eq('athlete_id', athleteId)
+    .order('changed_at', { ascending: false })
+  if (error) {
+    if (isMissingTableError(error)) return []
+    throw error
+  }
+  return (data || []).map(normalizeCompetitionPbHistoryRow)
 }

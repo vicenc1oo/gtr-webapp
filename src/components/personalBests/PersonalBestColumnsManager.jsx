@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowDown, ArrowUp, Plus, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Plus, Trash2, X } from 'lucide-react'
 import {
   makePbColumnKey,
   normalizePbColumn,
@@ -22,6 +22,7 @@ export default function PersonalBestColumnsManager({ columns, onSave, onClose })
   )
   const [newLabel, setNewLabel] = useState('')
   const [newApparatus, setNewApparatus] = useState('TR')
+  const [removedKeys, setRemovedKeys] = useState([])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
@@ -42,6 +43,19 @@ export default function PersonalBestColumnsManager({ columns, onSave, onClose })
       next.splice(target, 0, item)
       return next
     })
+  }
+
+  const removeColumn = (column) => {
+    if (
+      !window.confirm(
+        `Remover a coluna "${column.label}"? Os valores de PB registados nesta coluna também serão apagados.`,
+      )
+    ) {
+      return
+    }
+    setError('')
+    setRemovedKeys((current) => [...current, column.key])
+    setDraft((current) => current.filter((item) => item.key !== column.key))
   }
 
   const addColumn = () => {
@@ -86,7 +100,7 @@ export default function PersonalBestColumnsManager({ columns, onSave, onClose })
         decimals: 3,
         sort_order: (index + 1) * 10,
       }))
-      await onSave(payload)
+      await onSave(payload, removedKeys)
       onClose()
     } catch (err) {
       setError(err?.message || 'Não foi possível guardar as colunas.')
@@ -104,7 +118,7 @@ export default function PersonalBestColumnsManager({ columns, onSave, onClose })
           </h2>
           <p className="mt-0.5 text-xs text-[#667085] dark:text-[#9cb0a4]">
             Ginasta, Escalão e Género ficam fixos. Aqui podes renomear,
-            mostrar/ocultar, reordenar e acrescentar novas colunas de personal best.
+            mostrar/ocultar, reordenar, acrescentar e remover colunas de personal best.
             Os valores usam sempre 3 casas decimais (em segundos, na tabela de TOF).
           </p>
         </div>
@@ -174,6 +188,17 @@ export default function PersonalBestColumnsManager({ columns, onSave, onClose })
                   />
                   Visível
                 </label>
+
+                <button
+                  type="button"
+                  onClick={() => removeColumn(column)}
+                  disabled={busy}
+                  title="Remover coluna"
+                  aria-label={`Remover coluna ${column.label}`}
+                  className="mt-5 shrink-0 rounded-lg border border-red-200 p-1.5 text-red-600 transition hover:bg-red-50 disabled:opacity-50 dark:border-red-900 dark:text-red-300 dark:hover:bg-red-950/40"
+                >
+                  <Trash2 size={14} />
+                </button>
               </div>
             </li>
           ))}

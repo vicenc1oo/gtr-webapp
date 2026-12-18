@@ -1,5 +1,5 @@
 // Personal bests de TOF (TR): gravação direta e remoção (limpar PB).
-// Requer o schema do Supabase (supabase/migrations/001_schema.sql).
+// Requer a migration 022.
 
 import {
   normalizePbColumn,
@@ -78,6 +78,15 @@ export async function fetchPersonalBestHistoryForAthlete(athleteId) {
     throw error
   }
   return (data || []).map(normalizePersonalBestHistoryRow)
+}
+
+export async function deletePersonalBestColumn(key) {
+  const supabase = requireSupabase()
+  if (!key) throw new Error('Coluna inválida.')
+  await runWithMigrationHint(
+    () => supabase.rpc('delete_personal_best_column', { p_key: key }),
+    PERSONAL_BESTS_MIGRATION_HINT,
+  )
 }
 
 export async function savePersonalBestColumns(columns) {

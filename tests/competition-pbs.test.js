@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import {
+  competitionHistoryChanges,
+  competitionHistorySnapshotRows,
   computeCompetitionTotal,
   formatCompetitionNumber,
   getAthleteCompetitionPbs,
   getCompetitionPb,
+  getCompetitionPbHistory,
   getSeriesVersionById,
   nextCompetitionSlot,
   normalizeCompetitionPb,
+  normalizeCompetitionPbHistoryRow,
   parseCompetitionNumber,
   profileSeriesOptions,
   seriesContentMatches,
@@ -144,5 +148,68 @@ describe('slots, versões e séries do perfil', () => {
     const versions = [{ id: 'v1', apparatus: 'TR', slot_key: 'trF1', content: {} }]
     expect(getSeriesVersionById(versions, 'v1').slot_key).toBe('trF1')
     expect(getSeriesVersionById(versions, 'v2')).toBeNull()
+  })
+})
+
+describe('histórico dos PBs de competição', () => {
+  const previous = {
+    name: 'F1',
+    legend: 'Taça',
+    dd: 8.4,
+    exe: 16.2,
+    tof: 18.1,
+    hd: 1.5,
+    pen: 0.3,
+    total: 43.9,
+    total_manual: false,
+    series_version_id: 'v1',
+    series_slot_key: 'trF1',
+    series_label: 'Série F1',
+  }
+  const next = {
+    ...previous,
+    exe: 16.4,
+    total: 44.1,
+  }
+
+  it('filtra por ginasta, aparelho e slot, do mais recente para o mais antigo', () => {
+    const rows = [
+      { id: '1', athlete_id: 'a1', apparatus: 'TR', slot_key: 'F1', action: 'insert', changed_at: '2026-12-01T10:00:00Z' },
+      { id: '2', athlete_id: 'a1', apparatus: 'TR', slot_key: 'F1', action: 'update', changed_at: '2026-12-03T10:00:00Z' },
+      { id: '3', athlete_id: 'a1', apparatus: 'DMT', slot_key: 'F1', action: 'insert', changed_at: '2026-12-02T10:00:00Z' },
+      { id: '4', athlete_id: 'a1', apparatus: 'TR', slot_key: 'F2', action: 'insert', changed_at: '2026-12-02T10:00:00Z' },
+      { id: '5', athlete_id: 'a2', apparatus: 'TR', slot_key: 'F1', action: 'insert', changed_at: '2026-12-02T10:00:00Z' },
+    ]
+    const list = getCompetitionPbHistory(rows, 'a1', 'TR', 'F1')
+    expect(list.map((row) => row.id)).toEqual(['2', '1'])
+    expect(normalizeCompetitionPbHistoryRow(rows[0]).slot_key).toBe('F1')
+  })
+
+  it('lista alterações entre duas fotografias com valores formatados', () => {
+    const changes = competitionHistoryChanges('TR', previous, next)
+    expect(changes).toEqual([
+      { key: 'exe', label: 'Execução', previous: '16,2', next: '16,4' },
+      { key: 'total', label: 'Total', previous: '43,9', next: '44,1' },
+    ])
+  })
+
+  it('marca o total manual e inclui a série usada', () => {
+    const manual = { ...next, total_manual: true }
+    expect(competitionHistoryChanges('TR', next, manual)).toEqual([
+      { key: 'total', label: 'Total', previous: '44,1', next: '44,1 (manual)' },
+    ])
+    const rows = competitionHistorySnapshotRows('TR', previous)
+    expect(rows.find((row) => row.key === 'series').value).toBe('trF1 · Série F1')
+    expect(rows.find((row) => row.key === 'tof').value).toBe('18,1')
+    expect(rows.find((row) => row.key === 'hd').value).toBe('1,5')
+  })
+
+  it('não inclui TOF/HD nas alterações de DMT', () => {
+    const changes = competitionHistoryChanges(
+      'DMT',
+      { dd: 7.2, exe: 18.4, pen: 0, total: 25.6 },
+      { dd: 7.2, exe: 18.4, pen: 0.2, total: 25.4 },
+    )
+    expect(changes.map((change) => change.key)).toEqual(['pen', 'total'])
   })
 })

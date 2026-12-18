@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { History, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import { Eye, History, Pencil, RotateCcw, Trash2 } from 'lucide-react'
 import {
   COMPETITION_FIELD_LABELS,
   competitionSlotNumber,
@@ -12,9 +12,25 @@ import {
 } from '../../lib/competitionPbs'
 import { formatPbDate, formatPbUpdatedAt } from '../../lib/personalBests'
 import { Badge } from '../ui'
+import CompetitionPbHistoryModal from './CompetitionPbHistoryModal'
 import SeriesVersionModal from './SeriesVersionModal'
 
 const FIELD_DECIMALS = { dd: 3, exe: 3, tof: 3, hd: 1, pen: 1, total: 3 }
+
+function fieldPlaceholder(apparatus, field) {
+  if (field === 'hd') return '0–10'
+  if (field === 'pen') return '0,0'
+  if (apparatus === 'TR') {
+    if (field === 'dd') return 'Ex.: 8,4'
+    if (field === 'exe') return 'Ex.: 16,4'
+    if (field === 'tof') return 'Ex.: 15,73'
+  }
+  if (apparatus === 'DMT') {
+    if (field === 'dd') return 'Ex.: 7,2'
+    if (field === 'exe') return 'Ex.: 18,4'
+  }
+  return 'Ex.: 8,4'
+}
 
 function defaultLinkKey(apparatus, slotKey, options) {
   const prefix = apparatus === 'DMT' ? 'dmt' : 'tr'
@@ -40,6 +56,7 @@ export default function CompetitionPbSlot({
   isNew = false,
   seriesOptions = [],
   seriesVersions = [],
+  history = [],
   editable = false,
   onSave,
   onDelete,
@@ -76,12 +93,9 @@ export default function CompetitionPbSlot({
     return ''
   }, [apparatus, isNew, pb, seriesOptions, slotKey, storedVersion])
 
-  const initialOptionName =
-    seriesOptions.find((option) => option.key === initialLink)?.name || ''
-
   const [editing, setEditing] = useState(isNew)
   const [linkKey, setLinkKey] = useState(initialLink)
-  const [name, setName] = useState(pb?.name || (isNew ? initialOptionName : ''))
+  const [name, setName] = useState(pb?.name || slotKey)
   const [legend, setLegend] = useState(pb?.legend || '')
   const [dd, setDd] = useState(pb?.dd !== null && pb?.dd !== undefined ? formatCompetitionNumber(pb.dd, 3) : '')
   const [exe, setExe] = useState(pb?.exe !== null && pb?.exe !== undefined ? formatCompetitionNumber(pb.exe, 3) : '')
@@ -101,6 +115,7 @@ export default function CompetitionPbSlot({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [showSeries, setShowSeries] = useState(false)
+  const [showHistory, setShowHistory] = useState(false)
 
   const autoTotal = computeCompetitionTotal(apparatus, { dd, exe, tof, hd, pen })
 
@@ -111,7 +126,7 @@ export default function CompetitionPbSlot({
         ? ''
         : defaultLinkKey(apparatus, slotKey, seriesOptions)
     setLinkKey(nextLink)
-    setName(pb?.name || (pb ? '' : seriesOptions.find((o) => o.key === nextLink)?.name || ''))
+    setName(pb?.name || slotKey)
     setLegend(pb?.legend || '')
     setDd(pb?.dd !== null && pb?.dd !== undefined ? formatCompetitionNumber(pb.dd, 3) : '')
     setExe(pb?.exe !== null && pb?.exe !== undefined ? formatCompetitionNumber(pb.exe, 3) : '')
@@ -141,8 +156,6 @@ export default function CompetitionPbSlot({
     const key = event.target.value
     setLinkKey(key)
     setRelinking(false)
-    const option = selectOptions.find((item) => item.key === key)
-    if (option) setName(option.name)
   }
 
   const handleSubmit = async (event) => {
@@ -351,13 +364,7 @@ export default function CompetitionPbSlot({
                   value={value}
                   onChange={(event) => setter(event.target.value)}
                   inputMode="decimal"
-                  placeholder={
-                    field === 'hd'
-                      ? '0–10'
-                      : field === 'pen'
-                        ? '0,0'
-                        : 'Ex.: 8,4'
-                  }
+                  placeholder={fieldPlaceholder(apparatus, field)}
                   className={shortInput}
                 />
               </label>
@@ -408,8 +415,7 @@ export default function CompetitionPbSlot({
           <p className="text-[10px] text-[#667085] dark:text-[#9cb0a4]">
             {apparatus === 'TR'
               ? 'Total = TOF + DD + Execução + HD − Penalização (execução já duplicada).'
-              : 'Total = DD + Execução − Penalização (execução já duplicada).'}{' '}
-            Penalização em décimos (passo 0,1).
+              : 'Total = DD + Execução − Penalização (execução já duplicada).'}
           </p>
         </div>
 
@@ -445,7 +451,7 @@ export default function CompetitionPbSlot({
             disabled={!version}
             className="ml-auto inline-flex items-center gap-1 rounded-lg border border-[#dce5e0] px-2 py-1.5 text-[11px] font-bold text-[#50616c] transition hover:bg-[#f4f7f5] disabled:opacity-40 dark:border-[#2f4037] dark:text-[#9cb0a4] dark:hover:bg-[#223028]"
           >
-            <History size={12} /> Ver série usada
+            <Eye size={12} /> Ver série usada
           </button>
         </div>
         {error && (
@@ -546,13 +552,20 @@ export default function CompetitionPbSlot({
                 </button>
               </>
             )}
+            <button
+              type="button"
+              onClick={() => setShowHistory(true)}
+              className="inline-flex items-center gap-1 rounded-lg border border-[#dce5e0] px-2 py-1 text-[11px] font-bold text-[#50616c] transition hover:bg-[#f4f7f5] dark:border-[#2f4037] dark:text-[#9cb0a4] dark:hover:bg-[#223028]"
+            >
+              <History size={12} /> Histórico
+            </button>
             {version && (
               <button
                 type="button"
                 onClick={() => setShowSeries(true)}
                 className="inline-flex items-center gap-1 rounded-lg border border-[#dce5e0] px-2 py-1 text-[11px] font-bold text-[#50616c] transition hover:bg-[#f4f7f5] dark:border-[#2f4037] dark:text-[#9cb0a4] dark:hover:bg-[#223028]"
               >
-                <History size={12} /> Ver série usada
+                <Eye size={12} /> Ver série usada
               </button>
             )}
           </div>
@@ -588,6 +601,15 @@ export default function CompetitionPbSlot({
           subtitle={athleteName}
           version={version}
           onClose={() => setShowSeries(false)}
+        />
+      )}
+      {showHistory && (
+        <CompetitionPbHistoryModal
+          title={`Histórico · ${slotKey}`}
+          subtitle={athleteName}
+          apparatus={apparatus}
+          history={history}
+          onClose={() => setShowHistory(false)}
         />
       )}
     </div>

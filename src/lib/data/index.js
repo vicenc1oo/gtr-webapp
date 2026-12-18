@@ -13,11 +13,16 @@ export {
 } from './athletes'
 export { deleteJumpCatalog, saveJumpCatalog } from './jumpCatalog'
 export {
+  deletePersonalBestColumn,
   fetchPersonalBestHistoryForAthlete,
   savePersonalBest,
   savePersonalBestColumns,
 } from './personalBests'
-export { deleteCompetitionPb, saveCompetitionPb } from './competitionPbs'
+export {
+  deleteCompetitionPb,
+  fetchCompetitionPbHistoryForAthlete,
+  saveCompetitionPb,
+} from './competitionPbs'
 export { deleteDmtPreset, saveDmtPreset } from './dmtRoutines'
 export { buildTrPresetPayload, deleteTrPreset, saveTrPreset } from './trRoutines'
 export {

@@ -7,6 +7,7 @@ import {
   COMPETITION_DEFAULT_SLOTS,
   competitionSlotNumber,
   getAthleteCompetitionPbs,
+  getCompetitionPbHistory,
   nextCompetitionSlot,
   resolveCompetitionSeriesOptions,
 } from '../../lib/competitionPbs'
@@ -27,6 +28,7 @@ export default function CompetitionPbsPanel({
     overrides,
     jumpCatalog,
     competitionPbs,
+    competitionPbHistory,
     seriesVersions,
     competitionPbsError,
     saveCompetitionPb,
@@ -159,6 +161,12 @@ export default function CompetitionPbsPanel({
                         isNew={Boolean(localSlot && !pb)}
                         seriesOptions={seriesOptions}
                         seriesVersions={seriesVersions}
+                        history={getCompetitionPbHistory(
+                          competitionPbHistory,
+                          athlete.id,
+                          apparatus,
+                          slotKey,
+                        )}
                         editable={editable}
                         onSave={saveCompetitionPb}
                         onDelete={deleteCompetitionPb}

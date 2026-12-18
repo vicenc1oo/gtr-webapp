@@ -172,6 +172,99 @@ export function getSeriesVersionById(rows, versionId) {
   return found ? normalizeSeriesVersion(found) : null
 }
 
+export function normalizeCompetitionPbHistoryRow(row) {
+  if (!row) return null
+  return {
+    ...row,
+    apparatus: row.apparatus === 'DMT' ? 'DMT' : 'TR',
+    slot_key: String(row.slot_key || ''),
+    previous_data:
+      row.previous_data && typeof row.previous_data === 'object' ? row.previous_data : null,
+    new_data: row.new_data && typeof row.new_data === 'object' ? row.new_data : null,
+  }
+}
+
+export function getCompetitionPbHistory(rows, athleteId, apparatus, slotKey) {
+  return (rows || [])
+    .filter(
+      (row) =>
+        row.athlete_id === athleteId &&
+        (row.apparatus || 'TR') === apparatus &&
+        row.slot_key === slotKey,
+    )
+    .map(normalizeCompetitionPbHistoryRow)
+    .sort((a, b) => String(b.changed_at || '').localeCompare(String(a.changed_at || '')))
+}
+
+const historyFields = (apparatus) =>
+  apparatus === 'TR'
+    ? [
+        { key: 'name', label: 'Nome' },
+        { key: 'legend', label: 'Legenda' },
+        { key: 'series', label: 'Série' },
+        { key: 'dd', label: 'DD', decimals: 3 },
+        { key: 'exe', label: 'Execução', decimals: 3 },
+        { key: 'tof', label: 'TOF', decimals: 3 },
+        { key: 'hd', label: 'HD', decimals: 1 },
+        { key: 'pen', label: 'Penalização', decimals: 1 },
+        { key: 'total', label: 'Total', decimals: 3 },
+      ]
+    : [
+        { key: 'name', label: 'Nome' },
+        { key: 'legend', label: 'Legenda' },
+        { key: 'series', label: 'Série' },
+        { key: 'dd', label: 'DD', decimals: 3 },
+        { key: 'exe', label: 'Execução', decimals: 3 },
+        { key: 'pen', label: 'Penalização', decimals: 1 },
+        { key: 'total', label: 'Total', decimals: 3 },
+      ]
+
+function snapshotDisplayValue(data, field) {
+  if (!data) return ''
+  if (field.key === 'name' || field.key === 'legend') {
+    return String(data[field.key] || '').trim()
+  }
+  if (field.key === 'series') {
+    if (!data.series_version_id && !data.series_slot_key && !data.series_label) return ''
+    return [data.series_slot_key, data.series_label].filter(Boolean).join(' · ')
+  }
+  const raw = data[field.key]
+  if (raw === null || raw === undefined || raw === '') return ''
+  const number =
+    typeof raw === 'number' ? raw : Number(String(raw).replace(',', '.'))
+  if (!Number.isFinite(number)) return String(raw)
+  const formatted = formatCompetitionNumber(number, field.decimals ?? 3)
+  if (field.key === 'total' && data.total_manual === true) return `${formatted} (manual)`
+  return formatted
+}
+
+// Linhas de resumo de uma fotografia (usada em registos e remoções).
+export function competitionHistorySnapshotRows(apparatus, data) {
+  return historyFields(apparatus).map((field) => ({
+    key: field.key,
+    label: field.label,
+    value: snapshotDisplayValue(data, field) || '—',
+  }))
+}
+
+// Campos que mudaram entre duas fotografias, com valor anterior e novo.
+export function competitionHistoryChanges(apparatus, previous, next) {
+  const changes = []
+  for (const field of historyFields(apparatus)) {
+    const before = snapshotDisplayValue(previous, field)
+    const after = snapshotDisplayValue(next, field)
+    if (before !== after) {
+      changes.push({
+        key: field.key,
+        label: field.label,
+        previous: before || '—',
+        next: after || '—',
+      })
+    }
+  }
+  return changes
+}
+
 // JSON estável (chaves ordenadas) para comparar o conteúdo de uma versão
 // guardada com a série atual do perfil.
 export function stableJson(value) {

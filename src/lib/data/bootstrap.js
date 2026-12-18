@@ -3,7 +3,11 @@
 // tratadas como vazias para a app continuar utilizável antes das migrations.
 
 import { enrichAthlete, getReferenceYear } from '../athlete'
-import { normalizeCompetitionPb, normalizeSeriesVersion } from '../competitionPbs'
+import {
+  normalizeCompetitionPb,
+  normalizeCompetitionPbHistoryRow,
+  normalizeSeriesVersion,
+} from '../competitionPbs'
 import {
   DEFAULT_PB_COLUMNS,
   normalizePbColumn,
@@ -44,6 +48,7 @@ export async function fetchBootstrapData(seasonId) {
     pbHistoryRes,
     competitionPbsRes,
     seriesVersionsRes,
+    competitionPbHistoryRes,
   ] = await Promise.all([
     supabase.from('seasons').select('*').order('start_date', { ascending: false }),
     supabase.from('athletes').select('*'),
@@ -59,6 +64,10 @@ export async function fetchBootstrapData(seasonId) {
     supabase.from('personal_best_history').select('*').order('changed_at', { ascending: false }),
     supabase.from('competition_pbs').select('*'),
     supabase.from('athlete_series_versions').select('*'),
+    supabase
+      .from('competition_pb_history')
+      .select('*')
+      .order('changed_at', { ascending: false }),
   ])
 
   const seasons = unwrap(seasonRes)
@@ -154,6 +163,19 @@ export async function fetchBootstrapData(seasonId) {
     ? COMPETITION_PBS_MIGRATION_HINT
     : competitionPbsRes.error?.message || ''
 
+  const competitionPbHistoryMissing = isMissingTableError(competitionPbHistoryRes.error)
+  const competitionPbHistory = competitionPbHistoryMissing
+    ? []
+    : (competitionPbHistoryRes.error
+        ? unwrap(competitionPbHistoryRes)
+        : competitionPbHistoryRes.data || []
+      )
+        .filter((row) => seasonAthleteIds.has(row.athlete_id))
+        .map(normalizeCompetitionPbHistoryRow)
+  const competitionPbHistoryError = competitionPbHistoryMissing
+    ? COMPETITION_PBS_MIGRATION_HINT
+    : competitionPbHistoryRes.error?.message || ''
+
   const seriesVersionsMissing = isMissingTableError(seriesVersionsRes.error)
   const seriesVersions = seriesVersionsMissing
     ? []
@@ -185,10 +207,11 @@ export async function fetchBootstrapData(seasonId) {
     personalBestHistory,
     personalBestColumns,
     competitionPbs,
+    competitionPbHistory,
     seriesVersions,
     catalogError,
     skillCatalogError,
     personalBestsError,
-    competitionPbsError,
+    competitionPbsError: competitionPbsError || competitionPbHistoryError,
   }
 }

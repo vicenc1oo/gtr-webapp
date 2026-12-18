@@ -5,10 +5,12 @@ import {
   createPreset as apiCreatePreset,
   deleteCompetitionPb as apiDeleteCompetitionPb,
   deleteDmtPreset as apiDeleteDmtPreset,
+  deletePersonalBestColumn as apiDeletePersonalBestColumn,
   deleteJumpCatalog as apiDeleteJumpCatalog,
   deleteTrPreset as apiDeleteTrPreset,
   fetchAthleteSkills as apiFetchAthleteSkills,
   fetchAthleteSkillNotes as apiFetchAthleteSkillNotes,
+  fetchCompetitionPbHistoryForAthlete as apiFetchCompetitionPbHistoryForAthlete,
   fetchPersonalBestHistoryForAthlete as apiFetchPersonalBestHistoryForAthlete,
   insertAthlete as apiInsertAthlete,
   saveAthleteSkills as apiSaveAthleteSkills,
@@ -138,6 +140,12 @@ export function useDataMutations({ season, setData }) {
 
   const saveCompetitionPb = useCallback(async (args) => {
     const saved = await apiSaveCompetitionPb(args)
+    let historyRows = null
+    try {
+      historyRows = await apiFetchCompetitionPbHistoryForAthlete(args.athleteId)
+    } catch {
+      historyRows = null
+    }
     setData((current) => {
       const remaining = current.competitionPbs.filter(
         (item) =>
@@ -165,9 +173,18 @@ export function useDataMutations({ season, setData }) {
           },
         ]
       }
+      const competitionPbHistory = historyRows
+        ? [
+            ...current.competitionPbHistory.filter(
+              (row) => row.athlete_id !== args.athleteId,
+            ),
+            ...historyRows,
+          ]
+        : current.competitionPbHistory
       return {
         ...current,
         competitionPbs: [...remaining, saved],
+        competitionPbHistory,
         seriesVersions,
       }
     })
@@ -176,26 +193,51 @@ export function useDataMutations({ season, setData }) {
 
   const deleteCompetitionPb = useCallback(async (args) => {
     await apiDeleteCompetitionPb(args)
-    setData((current) => ({
-      ...current,
-      competitionPbs: current.competitionPbs.filter(
-        (item) =>
-          !(
-            item.athlete_id === args.athleteId &&
-            item.apparatus === args.apparatus &&
-            item.slot_key === args.slotKey
-          ),
-      ),
-    }))
+    let historyRows = null
+    try {
+      historyRows = await apiFetchCompetitionPbHistoryForAthlete(args.athleteId)
+    } catch {
+      historyRows = null
+    }
+    setData((current) => {
+      const competitionPbHistory = historyRows
+        ? [
+            ...current.competitionPbHistory.filter(
+              (row) => row.athlete_id !== args.athleteId,
+            ),
+            ...historyRows,
+          ]
+        : current.competitionPbHistory
+      return {
+        ...current,
+        competitionPbHistory,
+        competitionPbs: current.competitionPbs.filter(
+          (item) =>
+            !(
+              item.athlete_id === args.athleteId &&
+              item.apparatus === args.apparatus &&
+              item.slot_key === args.slotKey
+            ),
+        ),
+      }
+    })
   }, [setData])
 
-  const savePersonalBestColumns = useCallback(async (columns) => {
+  const savePersonalBestColumns = useCallback(async (columns, removedKeys = []) => {
+    for (const key of removedKeys || []) {
+      await apiDeletePersonalBestColumn(key)
+    }
     const saved = await apiSavePersonalBestColumns(columns)
     setData((current) => {
       const fixed = current.personalBestColumns.filter((column) => column.kind !== 'pb')
+      const removed = new Set(removedKeys || [])
       return {
         ...current,
         personalBestColumns: sortPbColumns([...fixed, ...saved]),
+        personalBests: current.personalBests.filter((row) => !removed.has(row.metric)),
+        personalBestHistory: current.personalBestHistory.filter(
+          (row) => !removed.has(row.metric),
+        ),
       }
     })
     return saved
@@ -360,6 +402,7 @@ export function useDataMutations({ season, setData }) {
       fetchAthleteSkills: apiFetchAthleteSkills,
       fetchAthleteSkillNotes: apiFetchAthleteSkillNotes,
       fetchPersonalBestHistoryForAthlete: apiFetchPersonalBestHistoryForAthlete,
+      fetchCompetitionPbHistoryForAthlete: apiFetchCompetitionPbHistoryForAthlete,
       saveAthleteSkills: apiSaveAthleteSkills,
       saveAthleteSkillNote: apiSaveAthleteSkillNote,
     }),

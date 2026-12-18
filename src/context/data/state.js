@@ -15,6 +15,7 @@ export const EMPTY_DATA = {
   personalBestHistory: [],
   personalBestColumns: [],
   competitionPbs: [],
+  competitionPbHistory: [],
   seriesVersions: [],
   catalogError: '',
   skillCatalogError: '',
