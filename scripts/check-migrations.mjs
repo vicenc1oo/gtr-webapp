@@ -1,5 +1,8 @@
 // Verificação local da sequência de migrations. Não liga à base de dados:
 // o estado aplicado continua a ser confirmado no SQL Editor do Supabase.
+//
+// Duas famílias de nomes: 001..019 (sequência contínua, histórico antigo) e
+// timestamps AAAAMMDDHHMMSS_nome.sql (o que o Supabase regista desde a 020).
 
 import { readFileSync, readdirSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
@@ -7,8 +10,9 @@ import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const migrationsDir = resolve(here, '../supabase/migrations')
+const NAME_RE = /^(\d{3}|\d{14})_[a-z0-9_]+\.sql$/
 const files = readdirSync(migrationsDir)
-  .filter((name) => /^\d{3}_.*\.sql$/.test(name))
+  .filter((name) => name.endsWith('.sql'))
   .sort()
 
 if (!files.length) {
@@ -16,10 +20,24 @@ if (!files.length) {
   process.exit(1)
 }
 
-const numbers = files.map((name) => Number(name.slice(0, 3)))
+const invalid = files.filter((name) => !NAME_RE.test(name))
+if (invalid.length) {
+  console.error(`Nomes inválidos: ${invalid.join(', ')}`)
+  process.exit(1)
+}
+
+const legacy = files.filter((name) => /^\d{3}_/.test(name))
+const numbers = legacy.map((name) => Number(name.slice(0, 3)))
 const gaps = []
 for (let expected = 1; expected <= numbers.at(-1); expected += 1) {
   if (!numbers.includes(expected)) gaps.push(String(expected).padStart(3, '0'))
+}
+
+const versions = files.map((name) => name.slice(0, name.indexOf('_')))
+const duplicated = versions.filter((version, index) => versions.indexOf(version) !== index)
+if (duplicated.length) {
+  console.error(`Versões repetidas: ${[...new Set(duplicated)].join(', ')}`)
+  process.exit(1)
 }
 
 const describe = (name) => {
@@ -39,4 +57,4 @@ if (gaps.length) {
   process.exit(1)
 }
 
-console.log('Sequência contínua. Confirma no SQL Editor quais já foram aplicadas.')
+console.log('Sequência válida. Cada migration regista-se em gtr_migrations.applied e é no-op se já aplicada.')

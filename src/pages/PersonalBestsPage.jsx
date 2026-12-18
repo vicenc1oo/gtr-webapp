@@ -1,8 +1,8 @@
 import { useMemo } from 'react'
 import { ArrowLeft, Trophy } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { useData } from '../context/DataContext'
+import { useAuth } from '../context/useAuth'
+import { useData } from '../context/useData'
 import { athletePath } from '../lib/athlete'
 import { isPastSeason } from '../lib/seasons'
 import {

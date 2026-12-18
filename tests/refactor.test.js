@@ -84,11 +84,11 @@ vi.mock('react-router-dom', async () => {
   }
 })
 
-vi.mock('../src/context/AuthContext', () => ({
+vi.mock('../src/context/useAuth', () => ({
   useAuth: () => ({ isAdmin: true, canEdit: true }),
 }))
 
-vi.mock('../src/context/DataContext', () => ({
+vi.mock('../src/context/useData', () => ({
   useData: () => mocks.data,
 }))
 

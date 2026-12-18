@@ -2,10 +2,12 @@ import { useMemo, useState } from 'react'
 import { ImagePlus, X } from 'lucide-react'
 import { calculateAutoCategory, DIVISION_OPTIONS, parseDivision, slugify } from '../lib/rules'
 import { isExternalSync, nextSyncPairNumber } from '../lib/athleteTableView'
+import { currentSeasonStartYear } from '../lib/seasons'
 import { MAX_PHOTO_BYTES, resizePhoto, validatePhotoFile } from '../lib/photos'
 import { useAthletePhotoUrl } from '../hooks/useAthletePhotoUrl'
-import { useData } from '../context/DataContext'
-import { Field, inputClass } from './ui'
+import { useData } from '../context/useData'
+import { Field } from './ui'
+import { inputClass } from './inputStyles'
 import ArchiveAthleteButton from './ArchiveAthleteButton'
 
 const emptyForm = {
@@ -22,8 +24,15 @@ const emptyForm = {
 
 const divisionValue = (raw) => parseDivision(raw).code || ''
 
+// Limites de nascimento de cada escalão numa época, com o ano de referência.
+const categoryRangesText = (year) =>
+  `${year - 9}+ Infantis, ${year - 11}–${String(year - 10).slice(-2)} Iniciados, ` +
+  `${year - 13}–${String(year - 12).slice(-2)} Juvenis, ${year - 15}–${String(year - 14).slice(-2)} Juniores, ` +
+  `${year - 16} ou antes Seniores`
+
 export default function AthleteEditDialog({ athlete, seasonId, rowIndex, referenceYear, onClose, onSaved, onArchive }) {
   const isNew = !athlete?.id
+  const seasonYear = referenceYear ?? currentSeasonStartYear()
   const [form, setForm] = useState(() =>
     athlete
       ? {
@@ -317,8 +326,7 @@ export default function AthleteEditDialog({ athlete, seasonId, rowIndex, referen
           </Field>
           <p className="text-[11px] leading-relaxed text-[#667085] sm:col-span-2">
             O escalão é calculado automaticamente a partir do ano de nascimento
-            (época 2026/27: 2017+ Infantis, 2015–16 Iniciados, 2013–14 Juvenis,
-            2011–12 Juniores, 2010 ou antes Seniores). A idade é calculada a
+            (época {seasonYear}/{String(seasonYear + 1).slice(-2)}: {categoryRangesText(seasonYear)}). A idade é calculada a
             partir da data de nascimento e da data de hoje. As equipas são
             definidas manualmente: um número por aparelho. Uma equipa reúne 3 ou
             4 ginastas do mesmo escalão, género e divisão; um ginasta pode não

@@ -1,10 +1,9 @@
-import { createContext, useCallback, useContext, useMemo, useState } from 'react'
-import { useAuth } from './AuthContext'
+import { useCallback, useMemo, useState } from 'react'
+import { useAuth } from './useAuth'
+import { DataContext } from './dataContext'
 import { useBootstrap } from '../hooks/useBootstrap'
 import { useDataMutations } from '../hooks/useDataMutations'
 import { isPastSeason } from '../lib/seasons'
-
-const DataContext = createContext(null)
 
 // Mutações que escrevem em dados de uma época. Numa época histórica (já
 // terminada) a app é só de leitura: a UI esconde os controlos e, por
@@ -68,10 +67,4 @@ export function DataProvider({ children }) {
   )
 
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
-}
-
-export function useData() {
-  const context = useContext(DataContext)
-  if (!context) throw new Error('useData tem de ser usado dentro de DataProvider')
-  return context
 }

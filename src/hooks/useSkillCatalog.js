@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useData } from '../context/DataContext'
+import { useData } from '../context/useData'
 import { slugifyGroupLabel } from '../lib/trainingSkills'
 import { normalizeSkillCategory, skillCategoryLabel } from '../lib/skillCategories'
 

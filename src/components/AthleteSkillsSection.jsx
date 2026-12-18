@@ -12,7 +12,7 @@ import {
   SKILL_FILTERS,
   UNCATEGORIZED_ID,
 } from '../lib/skillCategories'
-import { inputClass } from './ui'
+import { inputClass } from './inputStyles'
 import TrainingGroupCard from './skills/TrainingGroupCard'
 import SkillsPrintView from './skills/SkillsPrintView'
 
@@ -113,10 +113,10 @@ export default function AthleteSkillsSection({ athleteId, groups, skills, canEdi
       : (categories.find((item) => counts[item.id] > 0)?.id ?? SKILL_CATEGORIES[0].id)
 
   const needle = query.trim().toLowerCase()
-  const sourceGroups = editing ? draft || [] : filteredGroups
   const visibleGroups = useMemo(() => {
     // Em edição mostramos todos os grupos do catálogo; na leitura o filtro
     // "saltos principais" inclui também os grupos sem marcações.
+    const sourceGroups = editing ? draft || [] : filteredGroups
     const inCategory = editing ? sourceGroups : bucketSkillGroups(sourceGroups).get(category) || []
     if (!needle) return inCategory
     return inCategory.filter((group) =>
@@ -124,7 +124,7 @@ export default function AthleteSkillsSection({ athleteId, groups, skills, canEdi
         .toLowerCase()
         .includes(needle),
     )
-  }, [editing, sourceGroups, category, needle])
+  }, [editing, draft, filteredGroups, category, needle])
 
   const toggleRow = (skill, field) => {
     if (editing) updateSkill(skill.group_id, skill.id, { [field]: !skill[field] })

@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
-import { Field, inputClass } from '../ui'
+import { Field } from '../ui'
+import { inputClass } from '../inputStyles'
 
 export default function SkillForm({ skillForm, setSkillForm, saveSkillForm, busy }) {
   const cancel = () => setSkillForm(null)

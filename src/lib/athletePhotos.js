@@ -1,4 +1,4 @@
-import { photoStoragePath } from './photos'
+import { ownsPhotoPath, photoStoragePath } from './photos'
 import { deleteAthletePhoto, uploadAthletePhoto } from './storage'
 
 // Guarda os dados base e, a seguir, aplica a foto escolhida.
@@ -12,7 +12,10 @@ export async function saveAthleteWithPhoto(saveBase, payload, id, photo = {}) {
     const path = await uploadAthletePhoto(athleteId, photoFile)
     await saveBase({ photo_path: path }, athleteId)
   } else if (removePhoto && athleteId) {
-    await deleteAthletePhoto(saved?.photo_path || photoStoragePath(athleteId))
+    const currentPath = saved?.photo_path || photoStoragePath(athleteId)
+    // Foto herdada de uma época anterior: só se limpa a referência, o ficheiro
+    // da época arquivada fica intacto.
+    if (ownsPhotoPath(currentPath, athleteId)) await deleteAthletePhoto(currentPath)
     await saveBase({ photo_path: null }, athleteId)
   }
   return saved

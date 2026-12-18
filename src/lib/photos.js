@@ -9,6 +9,13 @@ export function photoStoragePath(athleteId) {
   return `athletes/${athleteId}/profile.webp`
 }
 
+// Uma foto herdada no rollover de época aponta para a pasta da época anterior:
+// só é apagável pelo ginasta a quem a pasta pertence.
+export function ownsPhotoPath(path, athleteId) {
+  if (!path || !athleteId) return false
+  return String(path).startsWith(`athletes/${athleteId}/`)
+}
+
 export function validatePhotoFile(file) {
   if (!file) return 'Seleciona uma imagem.'
   if (!ALLOWED_PHOTO_TYPES.includes(file.type)) {

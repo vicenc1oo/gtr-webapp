@@ -1,8 +1,7 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { homePathFor, normalizeRole } from '../lib/account'
-
-const AuthContext = createContext(null)
+import { AuthContext } from './authContext'
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
@@ -162,16 +161,23 @@ export function AuthProvider({ children }) {
   }, [])
 
   const markPasswordSet = useCallback(async () => {
-    // A palavra-passe já foi alterada com sucesso. A sessão atual não deve
-    // voltar a pedir uma nova, mesmo que o RPC falhe ou chegue depois de uma
-    // leitura antiga de app_roles.
+    if (!supabase) {
+      passwordSetRef.current = true
+      setPasswordSet(true)
+      setPasswordFlagKnown(true)
+      return
+    }
+    // O estado local só muda depois de o RPC confirmar. Se falhar, a conta
+    // continua a ser tratada como sem palavra-passe e o erro sobe a quem chama.
+    const { error: rpcError } = await supabase.rpc('mark_password_set')
+    if (rpcError) throw rpcError
+    // Marca local: uma leitura de `app_roles` iniciada antes do RPC não pode
+    // repor `password_set_at` a null nesta sessão.
     passwordSetRef.current = true
     setPasswordSet(true)
     setPasswordFlagKnown(true)
-    if (!supabase) return
-    const { error: rpcError } = await supabase.rpc('mark_password_set')
-    if (rpcError) throw rpcError
-  }, [])
+    await loadRole(session?.user?.id)
+  }, [loadRole, session?.user?.id])
 
   const setUserRole = useCallback(
     async (email, roleName, athleteIdValue = null) => {
@@ -268,15 +274,8 @@ export function AuthProvider({ children }) {
       listUsersWithRoles,
       getRoleAudit,
       refreshRole,
-      loadRole,
     ],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext)
-  if (!context) throw new Error('useAuth tem de ser usado dentro de AuthProvider')
-  return context
 }

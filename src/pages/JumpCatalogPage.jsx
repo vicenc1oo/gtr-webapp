@@ -1,7 +1,7 @@
 import { ArrowLeft, BookOpen, Plus } from 'lucide-react'
 import { Link, Navigate, useSearchParams } from 'react-router-dom'
 import { scrollToId } from '../lib/scroll'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import { useJumpCatalog } from '../hooks/useJumpCatalog'
 import { useDmtPresetCatalog } from '../hooks/useDmtPresetCatalog'
 import { useTrPresetCatalog } from '../hooks/useTrPresetCatalog'

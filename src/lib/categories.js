@@ -1,3 +1,5 @@
+import { currentSeasonStartYear } from './seasons'
+
 // Escalões etários e idade. O escalão é sempre derivado do ano de nascimento;
 // o antigo campo `age_at_season` nunca entra no cálculo.
 
@@ -20,7 +22,7 @@ export const ageToCategory = (age) => {
   return categoryFromYearDifference(n)
 }
 
-export function birthYearToCategory(birthYear, referenceYear = 2026) {
+export function birthYearToCategory(birthYear, referenceYear = currentSeasonStartYear()) {
   const year = Number.parseInt(String(birthYear ?? '').replace(/[^\d]/g, ''), 10)
   if (Number.isNaN(year) || year < 1900 || year > 2100) return null
   return categoryFromYearDifference(referenceYear - year)
@@ -57,7 +59,7 @@ export function calculateAge({ birthDate, birthRaw, today = new Date() } = {}) {
   return age >= 0 && age <= 120 ? age : null
 }
 
-export function calculateAutoCategory({ birth, name, fallback, referenceYear = 2026 } = {}) {
+export function calculateAutoCategory({ birth, name, fallback, referenceYear = currentSeasonStartYear() } = {}) {
   const yearMatch =
     String(birth || '').match(/(19\d{2}|20\d{2})/) ||
     String(name || '').match(/(19\d{2}|20\d{2})/)

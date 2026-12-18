@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useData } from '../context/DataContext'
+import { useData } from '../context/useData'
 import { buildSkillDiff, mergeCatalogWithMarks } from '../lib/trainingSkills'
 
 // Estado de edição e persistência das marcações de saltos de um ginasta.

@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { Badge, Field, inputClass } from '../ui'
+import { Badge, Field } from '../ui'
+import { inputClass } from '../inputStyles'
 
 const ACTIVE_TONES = {
   to_train:

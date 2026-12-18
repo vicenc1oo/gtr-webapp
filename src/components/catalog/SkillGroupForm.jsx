@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
-import { Field, inputClass } from '../ui'
+import { Field } from '../ui'
+import { inputClass } from '../inputStyles'
 import { SKILL_CATEGORIES, skillCategoryLabel, UNCATEGORIZED_ID } from '../../lib/skillCategories'
 
 export default function SkillGroupForm({ groupForm, setGroupForm, saveGroup, busy }) {

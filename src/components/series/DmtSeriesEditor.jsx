@@ -8,7 +8,7 @@ import {
 } from '../../lib/dmtDifficulty'
 import { repeatedJumpIndexes } from '../../lib/repeatedJumps'
 import { formatDifficulty } from '../../lib/difficulty'
-import { inputClass } from '../ui'
+import { inputClass } from '../inputStyles'
 import { DifficultyInput } from './ElementsEditor'
 
 const codeClass =

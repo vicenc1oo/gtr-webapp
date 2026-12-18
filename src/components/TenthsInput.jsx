@@ -1,4 +1,4 @@
-import { inputClass } from './ui'
+import { inputClass } from './inputStyles'
 
 // Campo numérico para dificuldade introduzida em décimos (13 = 1,3 pontos).
 // Aceita apenas dígitos; a conversão para pontos fica com quem guarda o valor.

@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react'
 import { Archive, ArrowDown, ArrowUp, ChevronDown, ChevronRight, ChevronUp, Pencil, Plus, RotateCcw, Search, SlidersHorizontal, Users } from 'lucide-react'
 import { Link } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { useData } from '../context/DataContext'
+import { useAuth } from '../context/useAuth'
+import { useData } from '../context/useData'
 import { CATEGORIES } from '../lib/rules'
 import {
   buildAthleteView,
@@ -16,7 +16,7 @@ import {
 } from '../lib/athleteTableView'
 import { athletePath } from '../lib/athlete'
 import { saveAthleteWithPhoto } from '../lib/athletePhotos'
-import { canStartNextSeason, nextSeasonLabel, seasonStatus } from '../lib/seasons'
+import { canStartNextSeason, nextSeasonLabel, seasonLabelFor, seasonStatus } from '../lib/seasons'
 import { startNewSeason } from '../lib/data'
 import { Badge, ErrorBox } from '../components/ui'
 import AthleteEditDialog from '../components/AthleteEditDialog'
@@ -144,7 +144,7 @@ export default function IndexPage() {
               Sporting Clube de Portugal
             </div>
             <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-              EQUIPA GTR {season?.label || '2026/27'}
+              EQUIPA GTR {season?.label || seasonLabelFor()}
             </h1>
             <p className="mt-1 text-xs text-emerald-100">
               Trampolim &amp; Duplo-Mini-Trampolim · {season?.start_date ? `Época ${season.start_date} a ${season.end_date}` : 'Época em configuração'}

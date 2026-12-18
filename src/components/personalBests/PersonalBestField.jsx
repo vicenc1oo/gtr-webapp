@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { History, Pencil } from 'lucide-react'
-import { useData } from '../../context/DataContext'
+import { useData } from '../../context/useData'
 import {
   formatPbDate,
   formatPbValue,
@@ -11,7 +11,7 @@ import {
   todayIsoDate,
   validatePbValue,
 } from '../../lib/personalBests'
-import { inputClass } from '../ui'
+import { inputClass } from '../inputStyles'
 import PersonalBestHistoryModal from './PersonalBestHistoryModal'
 
 // Campo de um PB (TOF real ou cronómetro). Mostra o valor e, se editável,

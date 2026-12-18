@@ -60,8 +60,9 @@ src/
   data/           tabelas de nomes, dificuldades e dados de elite (fictícios)
 supabase/
   migrations/001_schema.sql  schema completo (tabelas, RLS, funções, storage)
+  migrations/002_seguranca_e_integridade.sql  segurança e integridade
   seed.sql                   dados fictícios para a demo
-scripts/          verificação de migrations e teste de RLS
+scripts/          verificação de migrations, testes da base de dados e teste de RLS
 tests/            testes unitários
 docs/             templates de email do Supabase Auth
 ```
@@ -81,8 +82,10 @@ npm run dev
 ### Configurar o Supabase
 
 1. Criar um projeto novo (por exemplo `gtr-webapp-demo`).
-2. **SQL Editor**: executar `supabase/migrations/001_schema.sql` e depois
-   `supabase/seed.sql` (só em desenvolvimento/demo). Em alternativa, com a CLI:
+2. **SQL Editor**: executar `supabase/migrations/001_schema.sql`, depois
+   `supabase/migrations/002_seguranca_e_integridade.sql` e por fim
+   `supabase/seed.sql` (só em desenvolvimento/demo). A `002` regista-se em
+   `gtr_migrations.applied` e não faz nada se já estiver aplicada. Em alternativa, com a CLI:
    `supabase db push` e `supabase db reset`.
 3. **Authentication → Providers → Email**: ativar Email; desativar
    *Allow new users to sign up* e manter *Confirm email* ativo.
@@ -125,8 +128,13 @@ npm run build                # build de produção
 npm test                     # testes unitários (Vitest)
 npm run lint                 # ESLint
 npm run db:migrations:check  # confirma a sequência de migrations
+npm run db:test              # migrations e testes de acesso numa base Postgres vazia (requer DB_URL)
 npm run db:rls:test          # testes de RLS contra um projeto de desenvolvimento
 ```
+
+`npm run db:test` usa `DB_URL` (por exemplo `postgresql://postgres:postgres@localhost:5432/postgres`,
+numa base vazia), constrói a base com os stubs do Supabase e as migrations e corre
+`scripts/db/rls-tests.sql` numa transação revertida.
 
 O teste de RLS (`scripts/test-rls.mjs`) requer `SUPABASE_URL`, `SUPABASE_ANON_KEY`,
 `ADMIN_EMAIL`/`ADMIN_PASSWORD` e `GINASTA_EMAIL`/`GINASTA_PASSWORD`, e deve correr
@@ -134,7 +142,8 @@ apenas contra a demo.
 
 ## CI, workflows e secrets
 
-- `.github/workflows/test.yml` corre em cada push/PR: `npm ci`, lint, testes e build.
+- `.github/workflows/test.yml` corre em cada push/PR: `npm ci`, lint, testes e build,
+  e um job de base de dados (Postgres 17) que corre `scripts/db/test-db.sh`.
   Não precisa de secrets.
 - `.github/workflows/backup.yml` é um **esqueleto opcional** de backup diário da base
   de dados para Cloudflare R2 (e cópia das fotografias do bucket). Só corre por

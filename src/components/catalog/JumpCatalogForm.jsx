@@ -1,14 +1,8 @@
 import { X } from 'lucide-react'
-import { Field, inputClass } from '../ui'
+import { Field } from '../ui'
+import { inputClass } from '../inputStyles'
 import TenthsInput from '../TenthsInput'
-
-// Os inputs de texto passam o evento; o TenthsInput passa directamente o valor
-// (uma string de dígitos). Aceitar os dois evita o crash ao escrever a DD.
-export function fieldValue(input) {
-  return input && typeof input === 'object' && 'target' in input
-    ? input.target.value
-    : input
-}
+import { fieldValue } from './fieldValue'
 
 export default function JumpCatalogForm({ editing, setEditing, save, cancelEdit, busy }) {
   const update = (key) => (input) =>

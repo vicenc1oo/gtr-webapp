@@ -10,7 +10,8 @@
     "test": "vitest run",
     "lint": "eslint src tests",
     "db:migrations:check": "node scripts/check-migrations.mjs",
-    "db:rls:test": "node scripts/test-rls.mjs"
+    "db:rls:test": "node scripts/test-rls.mjs",
+    "db:test": "bash scripts/db/test-db.sh"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.76.0",

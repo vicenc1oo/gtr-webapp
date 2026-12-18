@@ -6,7 +6,7 @@ import {
 } from '../../lib/difficulty'
 import { repeatedJumpIndexes } from '../../lib/repeatedJumps'
 import { applyTrDifficulties, resolveTrElement, resolveTrName, TR_DIRECTIONS, trJumpIdentity } from '../../lib/trDifficulty'
-import { inputClass } from '../ui'
+import { inputClass } from '../inputStyles'
 import TenthsInput from '../TenthsInput'
 
 const compactSelectClass =

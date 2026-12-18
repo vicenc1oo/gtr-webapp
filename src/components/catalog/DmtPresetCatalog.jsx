@@ -3,7 +3,8 @@ import { ArrowDown, ArrowUp, Check, Pencil, Plus, Search, Trash2, X } from 'luci
 import { scrollToId } from '../../lib/scroll'
 import { CATEGORIES } from '../../lib/categories'
 import DmtSeriesEditor from '../series/DmtSeriesEditor'
-import { Badge, Field, inputClass } from '../ui'
+import { Badge, Field } from '../ui'
+import { inputClass } from '../inputStyles'
 import CatalogNotice from './CatalogNotice'
 
 // As séries DMT passam a ser geridas aqui, tal como as séries de TR já eram

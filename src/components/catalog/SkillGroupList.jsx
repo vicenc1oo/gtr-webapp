@@ -10,7 +10,8 @@ import {
   Search,
   Trash2,
 } from 'lucide-react'
-import { Badge, inputClass } from '../ui'
+import { Badge } from '../ui'
+import { inputClass } from '../inputStyles'
 import { skillCategoryLabel } from '../../lib/skillCategories'
 import SkillGroupForm from './SkillGroupForm'
 import SkillForm from './SkillForm'

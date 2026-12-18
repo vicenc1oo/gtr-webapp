@@ -2,10 +2,12 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { LockKeyhole } from 'lucide-react'
 import simbolo from '../simbolo.webp'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import { authLinkErrorMessage, readAuthLinkError } from '../lib/authLinks'
 import { isSupabaseConfigured } from '../lib/supabase'
-import { Field, inputClass, Spinner } from '../components/ui'
+import { seasonLabelFor } from '../lib/seasons'
+import { Field, Spinner } from '../components/ui'
+import { inputClass } from '../components/inputStyles'
 
 const VALID_TYPES = ['invite', 'recovery']
 
@@ -40,12 +42,15 @@ export default function UpdatePasswordPage() {
   const [confirm, setConfirm] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
+  // A palavra-passe já foi alterada e só falta marcar o primeiro acesso: em
+  // novas tentativas não se volta a pedir nem a alterar a palavra-passe.
+  const [passwordChanged, setPasswordChanged] = useState(false)
 
   useEffect(() => {
     clearError()
 
     if (urlError) {
-      setMessage(decodeURIComponent(urlError))
+      setMessage(urlError)
       setPhase('error')
       return
     }
@@ -114,27 +119,32 @@ export default function UpdatePasswordPage() {
   const onSubmit = async (event) => {
     event.preventDefault()
     setMessage('')
-    if (password.length < 8) {
-      setMessage('A palavra-passe deve ter pelo menos 8 caracteres.')
-      return
-    }
-    if (password !== confirm) {
-      setMessage('As palavras-passe não coincidem.')
-      return
+    if (!passwordChanged) {
+      if (password.length < 8) {
+        setMessage('A palavra-passe deve ter pelo menos 8 caracteres.')
+        return
+      }
+      if (password !== confirm) {
+        setMessage('As palavras-passe não coincidem.')
+        return
+      }
     }
     setBusy(true)
+    let changed = passwordChanged
     try {
-      await updatePassword(password)
-      // Marca o primeiro acesso como concluído; sem a migration 018 a RPC não
-      // existe e a palavra-passe já ficou definida de qualquer forma.
-      try {
-        await markPasswordSet()
-      } catch {
-        // opcional
+      if (!changed) {
+        await updatePassword(password)
+        changed = true
+        setPasswordChanged(true)
       }
+      await markPasswordSet()
       setPhase('success')
     } catch (err) {
-      setMessage(err?.message || 'Não foi possível alterar a palavra-passe.')
+      setMessage(
+        changed
+          ? 'A palavra-passe foi alterada, mas não foi possível concluir o primeiro acesso. Tenta novamente.'
+          : err?.message || 'Não foi possível alterar a palavra-passe.',
+      )
     } finally {
       setBusy(false)
     }
@@ -156,7 +166,7 @@ export default function UpdatePasswordPage() {
             Definir palavra-passe
           </h1>
           <p className="mt-1 text-xs text-[#667085] dark:text-[#9cb0a4]">
-            EQUIPA GTR 2026/27 · Acesso reservado
+            EQUIPA GTR {seasonLabelFor()} · Acesso reservado
           </p>
         </div>
 
@@ -200,10 +210,10 @@ export default function UpdatePasswordPage() {
           <form onSubmit={onSubmit} className="card space-y-4 p-6">
             <div className="flex items-center gap-2 text-sm font-bold text-[#1d2433] dark:text-white">
               <LockKeyhole size={16} className="text-[#0b6b3a] dark:text-[#4ade80]" />
-              Escolhe uma palavra-passe
+              {passwordChanged ? 'Falta concluir o primeiro acesso' : 'Escolhe uma palavra-passe'}
             </div>
 
-            {mustSetPassword && (
+            {mustSetPassword && !passwordChanged && (
               <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
                 Esta conta ainda não tem palavra-passe. Define uma para poderes entrar.
               </p>
@@ -215,34 +225,38 @@ export default function UpdatePasswordPage() {
               </p>
             )}
 
-            <Field label="Nova palavra-passe">
-              <input
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={password}
-                onChange={(event) => setPassword(event.target.value)}
-                className={inputClass}
-                placeholder="Mínimo 8 caracteres"
-              />
-            </Field>
+            {!passwordChanged && (
+              <>
+                <Field label="Nova palavra-passe">
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    value={password}
+                    onChange={(event) => setPassword(event.target.value)}
+                    className={inputClass}
+                    placeholder="Mínimo 8 caracteres"
+                  />
+                </Field>
 
-            <Field label="Confirmar palavra-passe">
-              <input
-                type="password"
-                autoComplete="new-password"
-                required
-                minLength={8}
-                value={confirm}
-                onChange={(event) => setConfirm(event.target.value)}
-                className={inputClass}
-                placeholder="Repete a palavra-passe"
-              />
-            </Field>
+                <Field label="Confirmar palavra-passe">
+                  <input
+                    type="password"
+                    autoComplete="new-password"
+                    required
+                    minLength={8}
+                    value={confirm}
+                    onChange={(event) => setConfirm(event.target.value)}
+                    className={inputClass}
+                    placeholder="Repete a palavra-passe"
+                  />
+                </Field>
+              </>
+            )}
 
             <button type="submit" disabled={busy} className="btn-primary w-full">
-              {busy ? 'A guardar…' : 'Guardar palavra-passe'}
+              {busy ? 'A guardar…' : passwordChanged ? 'Concluir primeiro acesso' : 'Guardar palavra-passe'}
             </button>
           </form>
         )}

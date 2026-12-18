@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react'
 import { LockKeyhole } from 'lucide-react'
 import simbolo from '../simbolo.webp'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import { getMissingConfig, isSupabaseConfigured } from '../lib/supabase'
 import { authLinkErrorMessage, readAuthLinkError } from '../lib/authLinks'
-import { Field, inputClass } from '../components/ui'
+import { seasonLabelFor } from '../lib/seasons'
+import { Field } from '../components/ui'
+import { inputClass } from '../components/inputStyles'
 
 export default function LoginPage() {
   const { signIn, requestPasswordReset, error, clearError } = useAuth()
@@ -79,7 +81,7 @@ export default function LoginPage() {
             className="mx-auto mb-3 h-14 w-14 rounded-2xl object-contain shadow-sm"
           />
           <h1 className="text-xl font-extrabold tracking-tight text-[#0b6b3a] dark:text-[#4ade80]">
-            EQUIPA GTR 2026/27
+            EQUIPA GTR {seasonLabelFor()}
           </h1>
           <p className="mt-1 text-xs text-[#667085] dark:text-[#9cb0a4]">
             Sporting Clube de Portugal · Área reservada

@@ -6,6 +6,19 @@
 -- num projeto Supabase vazio (SQL Editor ou `supabase db push`).
 -- ============================================================
 
+create schema if not exists gtr_migrations;
+create table if not exists gtr_migrations.applied (
+  version text primary key,
+  applied_at timestamptz not null default now()
+);
+
+do $migration$
+begin
+  if exists (select 1 from gtr_migrations.applied where version = '001_schema') then
+    raise notice 'Migração 001_schema já aplicada: nada a fazer.';
+    return;
+  end if;
+
 create extension if not exists pgcrypto;
 
 -- ------------------------------------------------------------
@@ -1103,5 +1116,9 @@ create policy "delete athlete photos" on storage.objects
     and public.app_is_editor()
     and (storage.foldername(name))[1] = 'athletes'
   );
+
+  insert into gtr_migrations.applied (version) values ('001_schema');
+end
+$migration$;
 
 notify pgrst, 'reload schema';

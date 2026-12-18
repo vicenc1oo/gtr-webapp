@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
   ageToCategory,
   birthYearToCategory,
@@ -54,28 +54,44 @@ describe('categorias etárias', () => {
   })
 
   it('calcula o escalão pelo ano de nascimento', () => {
-    expect(birthYearToCategory(2018)).toBe('Infantis')
-    expect(birthYearToCategory(2017)).toBe('Infantis')
-    expect(birthYearToCategory(2016)).toBe('Iniciados')
-    expect(birthYearToCategory(2015)).toBe('Iniciados')
-    expect(birthYearToCategory(2014)).toBe('Juvenis')
-    expect(birthYearToCategory(2013)).toBe('Juvenis')
-    expect(birthYearToCategory(2012)).toBe('Juniores')
-    expect(birthYearToCategory(2011)).toBe('Juniores')
-    expect(birthYearToCategory(2010)).toBe('Seniores')
-    expect(birthYearToCategory(2009)).toBe('Seniores')
-    expect(birthYearToCategory(null)).toBeNull()
+    expect(birthYearToCategory(2018, 2026)).toBe('Infantis')
+    expect(birthYearToCategory(2017, 2026)).toBe('Infantis')
+    expect(birthYearToCategory(2016, 2026)).toBe('Iniciados')
+    expect(birthYearToCategory(2015, 2026)).toBe('Iniciados')
+    expect(birthYearToCategory(2014, 2026)).toBe('Juvenis')
+    expect(birthYearToCategory(2013, 2026)).toBe('Juvenis')
+    expect(birthYearToCategory(2012, 2026)).toBe('Juniores')
+    expect(birthYearToCategory(2011, 2026)).toBe('Juniores')
+    expect(birthYearToCategory(2010, 2026)).toBe('Seniores')
+    expect(birthYearToCategory(2009, 2026)).toBe('Seniores')
+    expect(birthYearToCategory(null, 2026)).toBeNull()
   })
 
   it('ignora a idade e privilegia o ano de nascimento', () => {
-    expect(calculateAutoCategory({ age: 13, birth: '01/01/2016', fallback: 'Infantis' })).toBe('Iniciados')
-    expect(calculateAutoCategory({ age: 9, birth: '—', fallback: 'Juniores' })).toBe('Juniores')
-    expect(calculateAutoCategory({ age: 30, birth: '01/01/2017' })).toBe('Infantis')
+    expect(calculateAutoCategory({ age: 13, birth: '01/01/2016', fallback: 'Infantis', referenceYear: 2026 })).toBe('Iniciados')
+    expect(calculateAutoCategory({ age: 9, birth: '—', fallback: 'Juniores', referenceYear: 2026 })).toBe('Juniores')
+    expect(calculateAutoCategory({ age: 30, birth: '01/01/2017', referenceYear: 2026 })).toBe('Infantis')
   })
 
   it('usa o ano do nome quando falta a data e respeita a época', () => {
-    expect(calculateAutoCategory({ name: 'Ginasta 2012', fallback: 'Seniores' })).toBe('Juniores')
+    expect(calculateAutoCategory({ name: 'Ginasta 2012', fallback: 'Seniores', referenceYear: 2026 })).toBe('Juniores')
     expect(calculateAutoCategory({ birth: '01/01/2017', referenceYear: 2027 })).toBe('Iniciados')
+  })
+})
+
+describe('época por defeito do escalão', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  it('sem ano de referência, usa a época corrente à data de hoje', () => {
+    vi.useFakeTimers({ toFake: ['Date'] })
+    vi.setSystemTime(new Date('2027-09-01T12:00:00'))
+    expect(birthYearToCategory(2017)).toBe('Iniciados')
+    expect(calculateAutoCategory({ birth: '01/01/2017' })).toBe('Iniciados')
+
+    vi.setSystemTime(new Date('2027-08-19T12:00:00'))
+    expect(birthYearToCategory(2017)).toBe('Infantis')
   })
 })
 

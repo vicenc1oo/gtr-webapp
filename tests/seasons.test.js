@@ -2,13 +2,41 @@ import { describe, expect, it } from 'vitest'
 import {
   canStartNextSeason,
   currentSeason,
+  currentSeasonStartYear,
   isPastSeason,
   nextSeasonLabel,
+  seasonLabelFor,
   seasonStartDate,
   seasonStatus,
 } from '../src/lib/seasons'
 
 const season = (label, start_date, end_date) => ({ id: label, label, start_date, end_date })
+
+describe('seasonLabelFor', () => {
+  it('a época muda a 20 de agosto, não antes', () => {
+    expect(seasonLabelFor(new Date('2026-08-19T12:00:00'))).toBe('2025/26')
+    expect(seasonLabelFor(new Date('2026-08-20T00:00:00'))).toBe('2026/27')
+  })
+
+  it('mantém a época durante o ano civil seguinte, até 20/08', () => {
+    expect(seasonLabelFor(new Date('2026-12-18T12:00:00'))).toBe('2026/27')
+    expect(seasonLabelFor(new Date('2027-01-10T12:00:00'))).toBe('2026/27')
+    expect(seasonLabelFor(new Date('2027-08-20T12:00:00'))).toBe('2027/28')
+  })
+
+  it('o sufixo do ano seguinte tem sempre dois dígitos', () => {
+    expect(seasonLabelFor(new Date('2029-03-01T12:00:00'))).toBe('2028/29')
+    expect(seasonLabelFor(new Date('2099-09-01T12:00:00'))).toBe('2099/00')
+  })
+})
+
+describe('currentSeasonStartYear', () => {
+  it('devolve o ano em que a época começou', () => {
+    expect(currentSeasonStartYear(new Date('2026-08-19T23:59:00'))).toBe(2025)
+    expect(currentSeasonStartYear(new Date('2026-08-20T00:00:00'))).toBe(2026)
+    expect(currentSeasonStartYear(new Date('2026-12-18T12:00:00'))).toBe(2026)
+  })
+})
 
 describe('nextSeasonLabel', () => {
   it('avança o rótulo da época', () => {

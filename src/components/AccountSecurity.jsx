@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { LogOut, RefreshCw, ShieldCheck } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import { isReauthenticationNeeded, roleLabel, validatePasswordChange } from '../lib/account'
-import { Badge, Field, inputClass } from './ui'
+import { Badge, Field } from './ui'
+import { inputClass } from './inputStyles'
 
 const emptyForm = { currentPassword: '', newPassword: '', confirmPassword: '' }
 

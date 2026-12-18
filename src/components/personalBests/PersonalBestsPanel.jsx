@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react'
 import { ArrowLeft, Search, Settings2, Trophy } from 'lucide-react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
-import { useAuth } from '../../context/AuthContext'
-import { useData } from '../../context/DataContext'
+import { useAuth } from '../../context/useAuth'
+import { useData } from '../../context/useData'
 import { CATEGORIES } from '../../lib/rules'
 import { athletePath } from '../../lib/athlete'
 import { SEX_GROUPS } from '../../lib/athleteTableView'
-import { isPastSeason, seasonStatus } from '../../lib/seasons'
+import { isPastSeason, seasonLabelFor, seasonStatus } from '../../lib/seasons'
 import {
   DEFAULT_PB_COLUMNS,
   filterPersonalBestAthletes,
@@ -144,7 +144,7 @@ export default function PersonalBestsPanel() {
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div>
             <div className="text-[11px] font-extrabold uppercase tracking-widest text-emerald-100">
-              Sporting Clube de Portugal · Equipa GTR {season?.label || '2026/27'}
+              Sporting Clube de Portugal · Equipa GTR {season?.label || seasonLabelFor()}
             </div>
             <h1 className="mt-1 flex items-center gap-2 text-2xl font-extrabold tracking-tight sm:text-3xl">
               <Trophy size={26} /> Personal Bests

@@ -10,7 +10,8 @@ import {
 } from '../lib/seriesEditor'
 import { formatTrHd, isValidTrHdInput, normalizeTrScore } from '../lib/trScores'
 import { useSeriesEditor } from '../hooks/useSeriesEditor'
-import { Field, inputClass } from './ui'
+import { Field } from './ui'
+import { inputClass } from './inputStyles'
 import ElementsEditor from './series/ElementsEditor'
 import DmtSeriesEditor from './series/DmtSeriesEditor'
 

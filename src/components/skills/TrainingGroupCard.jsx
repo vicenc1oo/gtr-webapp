@@ -1,5 +1,6 @@
 import { ChevronDown, ChevronRight } from 'lucide-react'
-import { Field, inputClass } from '../ui'
+import { Field } from '../ui'
+import { inputClass } from '../inputStyles'
 import { groupMarkSummary } from '../../lib/skillCategories'
 import { MarkToggle } from './SkillGroupCard'
 import TrainingSkillRow from './TrainingSkillRow'

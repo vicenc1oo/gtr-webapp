@@ -1,6 +1,7 @@
 import { Pencil, Search, Trash2 } from 'lucide-react'
 import { formatDifficulty } from '../../lib/difficulty'
-import { Badge, inputClass } from '../ui'
+import { Badge } from '../ui'
+import { inputClass } from '../inputStyles'
 
 export default function JumpCatalogTable({ filtered, query, setQuery, startEdit, remove, busy }) {
   return (

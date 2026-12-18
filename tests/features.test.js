@@ -9,7 +9,8 @@ import {
 } from '../src/lib/photos'
 import { athleteDocumentName, buildAthleteDocHtml } from '../src/lib/export'
 import AthleteAvatar from '../src/components/AthleteAvatar'
-import JumpCatalogForm, { fieldValue } from '../src/components/catalog/JumpCatalogForm'
+import JumpCatalogForm from '../src/components/catalog/JumpCatalogForm'
+import { fieldValue } from '../src/components/catalog/fieldValue'
 import { TrSeriesCard } from '../src/pages/AthletePage'
 import {
   formatLastSignIn,

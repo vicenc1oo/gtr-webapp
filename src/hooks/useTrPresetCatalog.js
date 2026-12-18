@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useData } from '../context/DataContext'
+import { useData } from '../context/useData'
 import { CATEGORIES } from '../lib/categories'
 import { applyDifficultyToElements, sumSeriesDifficulty } from '../lib/difficulty'
 import {

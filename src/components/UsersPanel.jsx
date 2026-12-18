@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useState } from 'react'
 import { RefreshCw } from 'lucide-react'
-import { useAuth } from '../context/AuthContext'
-import { useData } from '../context/DataContext'
+import { useAuth } from '../context/useAuth'
+import { useData } from '../context/useData'
 import { ROLE_OPTIONS, formatLastSignIn, normalizeRole } from '../lib/account'
 import AuditList from './AuditList'
-import { Field, inputClass } from './ui'
+import { Field } from './ui'
+import { inputClass } from './inputStyles'
 
 export default function UsersPanel() {
   const [manualEmail, setManualEmail] = useState('')

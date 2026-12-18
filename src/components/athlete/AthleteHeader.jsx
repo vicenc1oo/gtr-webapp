@@ -1,6 +1,8 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import { initials } from '../../lib/rules'
-import { Badge, inputClass } from '../ui'
+import { seasonLabelFor } from '../../lib/seasons'
+import { Badge } from '../ui'
+import { inputClass } from '../inputStyles'
 
 export default function AthleteHeader({
   athlete,
@@ -28,7 +30,7 @@ export default function AthleteHeader({
     <section className="card print-card mb-5 overflow-hidden">
       <div className="flex flex-wrap items-center justify-between gap-2 bg-[#0b6b3a] px-4 py-3 text-white">
         <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-100">
-          Sporting Clube de Portugal · Equipa GTR {season?.label || '2026/27'}
+          Sporting Clube de Portugal · Equipa GTR {season?.label || seasonLabelFor()}
         </span>
         <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-xs font-bold">Ficha Individual de Ginasta</span>
       </div>

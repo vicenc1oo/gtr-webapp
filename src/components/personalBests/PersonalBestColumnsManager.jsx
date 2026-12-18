@@ -6,7 +6,8 @@ import {
   PB_APPARATUS_OPTIONS,
   sortPbColumns,
 } from '../../lib/personalBests'
-import { Field, inputClass } from '../ui'
+import { Field } from '../ui'
+import { inputClass } from '../inputStyles'
 
 // Editor das colunas EXTRA da tabela de PBs (apenas admin). As colunas
 // base — Ginasta, Escalão, Género e Atualizado — são fixas. Aqui é possível

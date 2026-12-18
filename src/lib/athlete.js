@@ -5,11 +5,12 @@
 
 import { normalizeAthleteDivisions } from './elite'
 import { calculateAge, calculateAutoCategory } from './rules'
+import { currentSeasonStartYear } from './seasons'
 
 // Aceita o objecto `season` ou apenas a string start_date.
 export function getReferenceYear(season) {
   const start = typeof season === 'string' ? season : season?.start_date
-  return start ? Number(start.slice(0, 4)) : new Date().getFullYear()
+  return start ? Number(start.slice(0, 4)) : currentSeasonStartYear()
 }
 
 // Resolve um ginasta pelo UUID interno ou pelo slug legível do URL.

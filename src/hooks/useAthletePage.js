@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useAuth } from '../context/AuthContext'
-import { useData } from '../context/DataContext'
+import { useAuth } from '../context/useAuth'
+import { useData } from '../context/useData'
 import { parseDivision } from '../lib/rules'
 import { resolveAthleteProfile } from '../lib/profile'
 import { isExtraSeriesSlot } from '../lib/seriesEditor'

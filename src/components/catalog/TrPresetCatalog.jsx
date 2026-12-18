@@ -10,7 +10,8 @@ import {
   resolveTrFinalScore,
 } from '../../lib/trScores'
 import ElementsEditor from '../series/ElementsEditor'
-import { Badge, Field, inputClass } from '../ui'
+import { Badge, Field } from '../ui'
+import { inputClass } from '../inputStyles'
 import CatalogNotice from './CatalogNotice'
 
 // As séries TR geridas aqui alimentam o seletor de F1/F2/2.º Plano da ficha.

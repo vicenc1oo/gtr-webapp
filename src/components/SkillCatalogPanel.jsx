@@ -1,4 +1,4 @@
-import { useAuth } from '../context/AuthContext'
+import { useAuth } from '../context/useAuth'
 import { useSkillCatalog } from '../hooks/useSkillCatalog'
 import { scrollToId } from '../lib/scroll'
 import CatalogNotice from './catalog/CatalogNotice'

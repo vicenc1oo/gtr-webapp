@@ -1,11 +1,12 @@
 import { useEffect, useLayoutEffect, useState } from 'react'
 import { BookOpen, LogOut, Moon, Sun, UserRound } from 'lucide-react'
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
-import { useAuth } from '../context/AuthContext'
-import { useData } from '../context/DataContext'
+import { useAuth } from '../context/useAuth'
+import { useData } from '../context/useData'
 import { Badge } from './ui'
 import UpdateBanner from './UpdateBanner'
 import { roleLabel } from '../lib/account'
+import { seasonLabelFor } from '../lib/seasons'
 import simbolo from '../simbolo.webp'
 
 const THEME_KEY = 'gtr-scp-theme'
@@ -16,11 +17,16 @@ export default function Layout() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
   const [dark, setDark] = useState(() => localStorage.getItem(THEME_KEY) === 'dark')
+  const seasonLabel = season?.label || seasonLabelFor()
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark)
     localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light')
   }, [dark])
+
+  useEffect(() => {
+    document.title = `EQUIPA GTR ${seasonLabel} · SCP`
+  }, [seasonLabel])
 
   // Navegação SPA: abrir uma ficha (ou trocar de ginasta) começa sempre no
   // cabeçalho, em vez de herdar o scroll do Mapa Geral.
@@ -49,7 +55,7 @@ export default function Layout() {
             />
             <div className="min-w-0">
               <div className="truncate text-sm font-extrabold tracking-tight text-[#0b6b3a] dark:text-[#4ade80]">
-                EQUIPA GTR {season?.label || '2026/27'}
+                EQUIPA GTR {seasonLabel}
               </div>
               <div className="hidden truncate text-[11px] text-[#667085] dark:text-[#9cb0a4] sm:block">
                 {role === 'ginasta'

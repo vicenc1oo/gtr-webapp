@@ -58,6 +58,20 @@ export function currentSeason(seasons, now = new Date()) {
   return started[0] || list[0]
 }
 
+// Ano de início da época que estaria corrente nessa data: antes de 20/08 do
+// ano Y é Y-1 (época (Y-1)/Y); a partir de 20/08 é Y (época Y/(Y+1)).
+export function currentSeasonStartYear(now = new Date()) {
+  const today = todayKey(now)
+  const year = Number(today.slice(0, 4))
+  return today < `${year}-08-20` ? year - 1 : year
+}
+
+// Rótulo da época corrente quando ainda não há dados: '2026/27' a partir de 20/08/2026.
+export function seasonLabelFor(now = new Date()) {
+  const start = currentSeasonStartYear(now)
+  return `${start}/${String(start + 1).slice(-2)}`
+}
+
 // O arranque de uma nova época só é permitido a partir de 15 de julho do ano
 // em que a época mais recente termina (a nova começa a 20 de agosto). Se a
 // administração se esquecer de a criar antes de 20/08, a condição mantém-se
