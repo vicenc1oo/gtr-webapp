@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, useState } from 'react'
 import { ArrowLeft, Trophy } from 'lucide-react'
 import { Link, Navigate } from 'react-router-dom'
 import { useAuth } from '../context/useAuth'
@@ -16,7 +16,14 @@ import {
 } from '../lib/personalBests'
 import { Badge, ErrorBox } from '../components/ui'
 import AthleteAvatar from '../components/AthleteAvatar'
+import CompetitionPbsPanel from '../components/personalBests/CompetitionPbsPanel'
 import PersonalBestField from '../components/personalBests/PersonalBestField'
+
+const PB_SECTIONS = [
+  { value: 'TOF', label: 'TOF' },
+  { value: 'TR', label: 'TR' },
+  { value: 'DMT', label: 'DMT' },
+]
 
 export default function PersonalBestsPage() {
   const { isGinasta } = useAuth()
@@ -39,6 +46,7 @@ function GinastaPersonalBests() {
     error,
     refresh,
   } = useData()
+  const [section, setSection] = useState('TOF')
 
   const allColumns = useMemo(() => {
     const source = personalBestColumns.length ? personalBestColumns : DEFAULT_PB_COLUMNS
@@ -130,13 +138,46 @@ function GinastaPersonalBests() {
             </div>
           </div>
 
-          {personalBestsError && (
+          <div
+            className="no-print mb-4 flex flex-wrap gap-1.5 rounded-xl border border-[#dce5e0] p-1.5 dark:border-[#2f4037]"
+            role="tablist"
+            aria-label="Secções de personal bests"
+          >
+            {PB_SECTIONS.map((item) => {
+              const active = section === item.value
+              return (
+                <button
+                  key={item.value}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setSection(item.value)}
+                  className={
+                    active
+                      ? 'rounded-lg bg-[#0b6b3a] px-4 py-2 text-sm font-extrabold text-white'
+                      : 'rounded-lg px-4 py-2 text-sm font-bold text-[#50616c] transition hover:bg-[#f4f7f5] dark:text-[#9cb0a4] dark:hover:bg-[#223028]'
+                  }
+                >
+                  {item.label}
+                </button>
+              )
+            })}
+          </div>
+
+          {personalBestsError && section === 'TOF' && (
             <p className="mb-4 rounded-xl bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
               {personalBestsError}
             </p>
           )}
 
-          {pbColumns.length > 0 ? (
+          {section !== 'TOF' ? (
+            <CompetitionPbsPanel
+              apparatus={section}
+              athletes={ownAthlete ? [ownAthlete] : []}
+              editable={canEditPbs}
+              showAthleteHeader={false}
+            />
+          ) : pbColumns.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {pbColumns.map((column) => (
                 <div

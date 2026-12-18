@@ -3,6 +3,7 @@ import {
   archiveSkill as apiArchiveSkill,
   archiveSkillGroup as apiArchiveSkillGroup,
   createPreset as apiCreatePreset,
+  deleteCompetitionPb as apiDeleteCompetitionPb,
   deleteDmtPreset as apiDeleteDmtPreset,
   deleteJumpCatalog as apiDeleteJumpCatalog,
   deleteTrPreset as apiDeleteTrPreset,
@@ -12,6 +13,7 @@ import {
   insertAthlete as apiInsertAthlete,
   saveAthleteSkills as apiSaveAthleteSkills,
   saveAthleteSkillNote as apiSaveAthleteSkillNote,
+  saveCompetitionPb as apiSaveCompetitionPb,
   saveDmtPreset as apiSaveDmtPreset,
   saveJumpCatalog as apiSaveJumpCatalog,
   saveOverride as apiSaveOverride,
@@ -132,6 +134,59 @@ export function useDataMutations({ season, setData }) {
       }
     })
     return saved
+  }, [setData])
+
+  const saveCompetitionPb = useCallback(async (args) => {
+    const saved = await apiSaveCompetitionPb(args)
+    setData((current) => {
+      const remaining = current.competitionPbs.filter(
+        (item) =>
+          !(
+            item.athlete_id === saved.athlete_id &&
+            item.apparatus === saved.apparatus &&
+            item.slot_key === saved.slot_key
+          ),
+      )
+      let seriesVersions = current.seriesVersions
+      if (
+        saved.series_version_id &&
+        !seriesVersions.some((row) => row.id === saved.series_version_id)
+      ) {
+        seriesVersions = [
+          ...seriesVersions,
+          {
+            id: saved.series_version_id,
+            athlete_id: saved.athlete_id,
+            apparatus: saved.apparatus,
+            slot_key: saved.series_version_id ? args.seriesSlotKey || '' : '',
+            content: args.seriesContent || {},
+            content_hash: '',
+            created_at: new Date().toISOString(),
+          },
+        ]
+      }
+      return {
+        ...current,
+        competitionPbs: [...remaining, saved],
+        seriesVersions,
+      }
+    })
+    return saved
+  }, [setData])
+
+  const deleteCompetitionPb = useCallback(async (args) => {
+    await apiDeleteCompetitionPb(args)
+    setData((current) => ({
+      ...current,
+      competitionPbs: current.competitionPbs.filter(
+        (item) =>
+          !(
+            item.athlete_id === args.athleteId &&
+            item.apparatus === args.apparatus &&
+            item.slot_key === args.slotKey
+          ),
+      ),
+    }))
   }, [setData])
 
   const savePersonalBestColumns = useCallback(async (columns) => {
@@ -287,6 +342,8 @@ export function useDataMutations({ season, setData }) {
       restoreAthlete,
       updateProfile,
       savePersonalBest,
+      saveCompetitionPb,
+      deleteCompetitionPb,
       savePersonalBestColumns,
       saveOverride,
       createPreset,
@@ -313,6 +370,8 @@ export function useDataMutations({ season, setData }) {
       restoreAthlete,
       updateProfile,
       savePersonalBest,
+      saveCompetitionPb,
+      deleteCompetitionPb,
       savePersonalBestColumns,
       saveOverride,
       createPreset,

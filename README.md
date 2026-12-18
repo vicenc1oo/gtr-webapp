@@ -61,6 +61,7 @@ src/
 supabase/
   migrations/001_schema.sql  schema completo (tabelas, RLS, funções, storage)
   migrations/002_seguranca_e_integridade.sql  segurança e integridade
+  migrations/003_competition_pbs.sql  PBs de competição (TR/DMT) e versões de séries
   seed.sql                   dados fictícios para a demo
 scripts/          verificação de migrations, testes da base de dados e teste de RLS
 tests/            testes unitários
@@ -83,9 +84,10 @@ npm run dev
 
 1. Criar um projeto novo (por exemplo `gtr-webapp-demo`).
 2. **SQL Editor**: executar `supabase/migrations/001_schema.sql`, depois
-   `supabase/migrations/002_seguranca_e_integridade.sql` e por fim
-   `supabase/seed.sql` (só em desenvolvimento/demo). A `002` regista-se em
-   `gtr_migrations.applied` e não faz nada se já estiver aplicada. Em alternativa, com a CLI:
+   `supabase/migrations/002_seguranca_e_integridade.sql`,
+   `supabase/migrations/003_competition_pbs.sql` e por fim
+   `supabase/seed.sql` (só em desenvolvimento/demo). A `002` e a `003` registam-se em
+   `gtr_migrations.applied` e não fazem nada se já estiverem aplicadas. Em alternativa, com a CLI:
    `supabase db push` e `supabase db reset`.
 3. **Authentication → Providers → Email**: ativar Email; desativar
    *Allow new users to sign up* e manter *Confirm email* ativo.

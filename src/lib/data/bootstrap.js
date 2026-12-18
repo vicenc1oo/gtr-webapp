@@ -3,6 +3,7 @@
 // tratadas como vazias para a app continuar utilizável antes das migrations.
 
 import { enrichAthlete, getReferenceYear } from '../athlete'
+import { normalizeCompetitionPb, normalizeSeriesVersion } from '../competitionPbs'
 import {
   DEFAULT_PB_COLUMNS,
   normalizePbColumn,
@@ -14,6 +15,7 @@ import { currentSeason } from '../seasons'
 import { normalizeSkillKey } from '../trainingSkills'
 import {
   CATALOG_MIGRATION_HINT,
+  COMPETITION_PBS_MIGRATION_HINT,
   isMissingTableError,
   PERSONAL_BESTS_MIGRATION_HINT,
   requireSupabase,
@@ -40,6 +42,8 @@ export async function fetchBootstrapData(seasonId) {
     personalBestsRes,
     pbColumnsRes,
     pbHistoryRes,
+    competitionPbsRes,
+    seriesVersionsRes,
   ] = await Promise.all([
     supabase.from('seasons').select('*').order('start_date', { ascending: false }),
     supabase.from('athletes').select('*'),
@@ -53,6 +57,8 @@ export async function fetchBootstrapData(seasonId) {
     supabase.from('personal_bests').select('*'),
     supabase.from('personal_best_columns').select('*').order('sort_order', { ascending: true }),
     supabase.from('personal_best_history').select('*').order('changed_at', { ascending: false }),
+    supabase.from('competition_pbs').select('*'),
+    supabase.from('athlete_series_versions').select('*'),
   ])
 
   const seasons = unwrap(seasonRes)
@@ -116,8 +122,8 @@ export async function fetchBootstrapData(seasonId) {
     ? PERSONAL_BESTS_MIGRATION_HINT
     : personalBestsRes.error?.message || ''
 
-  // Colunas configuráveis: se a tabela ainda não existir (ou estiver vazia),
-  // usa a configuração inicial de TOF.
+  // Colunas configuráveis: se a migration 023 ainda não tiver sido aplicada
+  // (ou a tabela estiver vazia), usa a configuração inicial de TOF.
   const pbColumnsMissing = isMissingTableError(pbColumnsRes.error)
   const loadedPbColumns = pbColumnsMissing
     ? []
@@ -133,6 +139,30 @@ export async function fetchBootstrapData(seasonId) {
     : (pbHistoryRes.data || [])
         .filter((row) => seasonAthleteIds.has(row.athlete_id))
         .map(normalizePersonalBestHistoryRow)
+
+  // PBs de competição (TR/DMT) e versões imutáveis das séries.
+  const competitionPbsMissing = isMissingTableError(competitionPbsRes.error)
+  const competitionPbs = competitionPbsMissing
+    ? []
+    : (competitionPbsRes.error
+        ? unwrap(competitionPbsRes)
+        : competitionPbsRes.data || []
+      )
+        .filter((row) => seasonAthleteIds.has(row.athlete_id))
+        .map(normalizeCompetitionPb)
+  const competitionPbsError = competitionPbsMissing
+    ? COMPETITION_PBS_MIGRATION_HINT
+    : competitionPbsRes.error?.message || ''
+
+  const seriesVersionsMissing = isMissingTableError(seriesVersionsRes.error)
+  const seriesVersions = seriesVersionsMissing
+    ? []
+    : (seriesVersionsRes.error
+        ? unwrap(seriesVersionsRes)
+        : seriesVersionsRes.data || []
+      )
+        .filter((row) => seasonAthleteIds.has(row.athlete_id))
+        .map(normalizeSeriesVersion)
 
   const referenceYear = getReferenceYear(season)
   const enrich = (athlete) => enrichAthlete(athlete, referenceYear)
@@ -154,8 +184,11 @@ export async function fetchBootstrapData(seasonId) {
     personalBests,
     personalBestHistory,
     personalBestColumns,
+    competitionPbs,
+    seriesVersions,
     catalogError,
     skillCatalogError,
     personalBestsError,
+    competitionPbsError,
   }
 }

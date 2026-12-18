@@ -19,8 +19,15 @@ import {
   sortPersonalBestAthletes,
 } from '../../lib/personalBests'
 import { Badge, ErrorBox } from '../ui'
+import CompetitionPbsPanel from './CompetitionPbsPanel'
 import PersonalBestField from './PersonalBestField'
 import PersonalBestColumnsManager from './PersonalBestColumnsManager'
+
+const PB_SECTIONS = [
+  { value: 'TOF', label: 'TOF' },
+  { value: 'TR', label: 'TR' },
+  { value: 'DMT', label: 'DMT' },
+]
 
 function SeasonControl({ seasons, season, selectSeason, onSelect }) {
   if (!season) return null
@@ -61,6 +68,7 @@ export default function PersonalBestsPanel() {
     personalBestsHistory,
     personalBestColumns,
     personalBestsError,
+    competitionPbs,
     season,
     seasons,
     selectSeason,
@@ -78,6 +86,7 @@ export default function PersonalBestsPanel() {
   const [search, setSearch] = useState('')
   const [category, setCategory] = useState('')
   const [sex, setSex] = useState('')
+  const [section, setSection] = useState('TOF')
   const [managingColumns, setManagingColumns] = useState(false)
 
   const allColumns = useMemo(() => {
@@ -135,7 +144,11 @@ export default function PersonalBestsPanel() {
   if (error) return <ErrorBox message={error} onRetry={refresh} />
 
   const filteredWithPb = filtered.filter((athlete) =>
-    personalBests.some((row) => row.athlete_id === athlete.id),
+    section === 'TOF'
+      ? personalBests.some((row) => row.athlete_id === athlete.id)
+      : (competitionPbs || []).some(
+          (row) => row.athlete_id === athlete.id && row.apparatus === section,
+        ),
   ).length
 
   return (
@@ -159,7 +172,7 @@ export default function PersonalBestsPanel() {
             >
               <ArrowLeft size={15} /> Voltar
             </button>
-            {isAdmin && (
+            {isAdmin && section === 'TOF' && (
               <button
                 type="button"
                 onClick={() => setManagingColumns((open) => !open)}
@@ -180,13 +193,35 @@ export default function PersonalBestsPanel() {
         </div>
       </section>
 
-      {managingColumns && isAdmin && (
+      {managingColumns && isAdmin && section === 'TOF' && (
         <PersonalBestColumnsManager
           columns={allColumns}
           onSave={savePersonalBestColumns}
           onClose={() => setManagingColumns(false)}
         />
       )}
+
+      <div className="card no-print mb-4 flex flex-wrap gap-1.5 p-2" role="tablist" aria-label="Secções de personal bests">
+        {PB_SECTIONS.map((item) => {
+          const active = section === item.value
+          return (
+            <button
+              key={item.value}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setSection(item.value)}
+              className={
+                active
+                  ? 'rounded-xl bg-[#0b6b3a] px-4 py-2 text-sm font-extrabold text-white'
+                  : 'rounded-xl px-4 py-2 text-sm font-bold text-[#50616c] transition hover:bg-[#f4f7f5] dark:text-[#9cb0a4] dark:hover:bg-[#223028]'
+              }
+            >
+              {item.label}
+            </button>
+          )
+        })}
+      </div>
 
       <div className="card no-print mb-5 flex flex-col gap-3 p-3">
         {season && (
@@ -258,6 +293,14 @@ export default function PersonalBestsPanel() {
         {filteredWithPb > 0 ? ` · ${filteredWithPb} com PB registado` : ''}.
       </p>
 
+      {section !== 'TOF' ? (
+        <CompetitionPbsPanel
+          apparatus={section}
+          athletes={filtered}
+          editable={canEditPbs}
+        />
+      ) : (
+        <>
       {filtered.length > 0 && (
         <>
           {/* Mobile: cartões */}
@@ -405,6 +448,8 @@ export default function PersonalBestsPanel() {
           <Trophy size={28} className="mx-auto mb-2 opacity-50" />
           Nenhum ginasta encontrado com estes filtros.
         </div>
+      )}
+        </>
       )}
     </div>
   )

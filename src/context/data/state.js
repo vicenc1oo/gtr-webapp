@@ -14,9 +14,12 @@ export const EMPTY_DATA = {
   personalBests: [],
   personalBestHistory: [],
   personalBestColumns: [],
+  competitionPbs: [],
+  seriesVersions: [],
   catalogError: '',
   skillCatalogError: '',
   personalBestsError: '',
+  competitionPbsError: '',
 }
 
 export const bySortOrder = (a, b) =>

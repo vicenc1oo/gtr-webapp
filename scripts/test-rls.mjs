@@ -143,6 +143,29 @@ const ginastaWritesHistory = await request('/rest/v1/personal_best_history', {
 })
 check('ginasta não escreve diretamente no histórico de PBs', ginastaWritesHistory.status === 401 || ginastaWritesHistory.status === 403, `status ${ginastaWritesHistory.status}`)
 
+// PBs de competição: o ginasta só lê os próprios e não escreve versões.
+const anonCompetitionPbs = await request('/rest/v1/competition_pbs?select=athlete_id', { token: undefined })
+check('anon não lê PBs de competição', anonCompetitionPbs.status === 401 || anonCompetitionPbs.status === 403, `status ${anonCompetitionPbs.status}`)
+
+const ginastaCompetitionPbs = await request('/rest/v1/competition_pbs?select=athlete_id', { token: ginastaToken })
+check(
+  'ginasta só lê PBs de competição próprios',
+  ginastaCompetitionPbs.status === 200 &&
+    (ginastaCompetitionPbs.data || []).every((row) => !ownAthleteId || row.athlete_id === ownAthleteId),
+  `status ${ginastaCompetitionPbs.status}`,
+)
+
+const adminCompetitionPbs = await request('/rest/v1/competition_pbs?select=athlete_id&limit=1', { token: adminToken })
+check('admin lê PBs de competição', adminCompetitionPbs.status === 200, `status ${adminCompetitionPbs.status}`)
+
+const ginastaWritesVersion = await request('/rest/v1/athlete_series_versions', {
+  token: ginastaToken,
+  method: 'POST',
+  body: { athlete_id: ownAthleteId, apparatus: 'TR', slot_key: 'trF1', content: {}, content_hash: 'teste' },
+  headers: { Prefer: 'return=minimal' },
+})
+check('ginasta não escreve versões de séries diretamente', ginastaWritesVersion.status === 401 || ginastaWritesVersion.status === 403, `status ${ginastaWritesVersion.status}`)
+
 const ginastaUsers = await request('/rest/v1/rpc/list_users_with_roles', { token: ginastaToken, method: 'POST', body: {} })
 check('ginasta não lista utilizadores', ginastaUsers.status !== 200, `status ${ginastaUsers.status}`)
 

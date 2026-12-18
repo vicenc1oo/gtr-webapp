@@ -21,6 +21,8 @@ const SEASON_SCOPED_MUTATIONS = [
   'saveTrPreset',
   'deleteTrPreset',
   'savePersonalBest',
+  'saveCompetitionPb',
+  'deleteCompetitionPb',
 ]
 
 export function DataProvider({ children }) {
